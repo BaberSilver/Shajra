@@ -8,12 +8,12 @@ or Urdu (chacha, chachi, khala, mamu, nana, dada, ...).
 
 - **Family registry**: add people, then connect them as parent or spouse. The tree can grow as far as you like.
 - **Relation search**: search a name to see what they are to you. For example, "Ahmed is your *Mamu*".
-- **Family graph**: an interactive node diagram you can pan, zoom and drag.
+- **Family graph**: an interactive tree you can pan and zoom. Couples sit side by side and children hang under their parents. Search for someone, or tap a person, and the path from you to them is drawn in red with the answer in both languages.
 - **English and Urdu**: Urdu is right-to-left and uses the real kinship terms, not just "aunt" and "uncle".
 - **Private by design**: data is stored on your device in IndexedDB. Nothing is uploaded.
 - **Share**: export your tree to a JSON file. Others can import it and their entries are merged into theirs.
 - **Voice search**: speak a name, in browsers that support the Web Speech API.
-- **Customizable UI**: light and dark themes and four accent colors.
+- **Customizable UI**: a paper-and-ink look in light and dark themes, with four accent colors. Add, connect, share and appearance controls live in a drawer (a bottom sheet on phones).
 
 ## Tech stack
 
@@ -35,7 +35,7 @@ Requires Node 20.19 or newer.
 npm install
 npm run dev       # start the dev server
 npm run build     # type-check and build for production
-npm test         # run the unit tests (Vitest)
+npm test          # run the unit tests (Vitest)
 npm run lint
 ```
 
@@ -63,6 +63,11 @@ Everything else is **derived**. To work out what B is to A:
 | `PPCS` | uncle or aunt's spouse | Aunt / uncle by marriage | Chachi, Mumani, Phupha, Khalu |
 | `PCC` | sibling's child | Nephew / niece | Bhateeja, Bhanja, ... |
 | `SP` | spouse's parent | Father / mother-in-law | Sasur / Saas |
+| `SPC` | spouse's sibling | Wife's brother, husband's sister, ... | Sala, Saali, Devar / Jeth, Nand |
+| `PS` / `SC` | parent's other spouse, spouse's other child | Stepmother, stepson, ... | Sautele walid, sautela beta |
+| `PC` (not all parents shared) | half-sibling | Half-brother / sister | Sautela bhai / behen |
+| `PPP` / `CCC` | great-grandparent / great-grandchild | Paternal great-grandfather, ... | Pardada, Parnana, Parpota, Parnawasa |
+| `PPPC` | grandparent's sibling | Grandfather's brother, ... | Dada / Nana ke bhai |
 
 The engine returns a language-neutral key (such as `mothersBrother`). The i18n
 layer turns that key into text, so the engine never knows about languages.
@@ -74,12 +79,13 @@ src/
 ├── domain/          Pure logic, no React or storage
 │   ├── types.ts           Person, Relation, KinKey
 │   ├── relationEngine.ts  Path finding and the rule table
-│   └── layout.ts          Generation-based graph layout
+│   └── layout.ts          Generation rows; couples adjacent, children under parents
 ├── db/              Persistence
 │   ├── db.ts              Dexie schema (versioned)
 │   └── familyRepository.ts  The only code that touches storage
 ├── store/           Zustand state
 │   ├── useFamilyStore.ts    People and relations
+│   ├── useSelectionStore.ts Who is selected (search result or tapped node)
 │   └── useSettingsStore.ts  Language, theme, accent, "me" (localStorage)
 ├── services/
 │   └── exportImport.ts      Share and backup as JSON
@@ -88,8 +94,8 @@ src/
 ├── i18n/
 │   ├── index.ts             Setup, and keeps <html lang dir> in sync
 │   └── locales/en.json, ur.json
-└── components/      UI: Header, PersonForm, RelationForm,
-                     SearchPanel, FamilyGraph, DataPanel
+└── components/      UI: Header, SearchPanel, Answer, FamilyGraph, PersonNode,
+                     Drawer (PersonForm, RelationForm, DataPanel, AppearancePanel)
 ```
 
 Data flows in one direction:
@@ -134,7 +140,9 @@ yourself.
 
 ## Known limitations
 
-- Half-siblings, step-parents and a spouse's siblings are not covered by the rules yet and show as "Relative".
+- Relatives further out than the rules above (for example a cousin's child) show as "Relative".
+- Half-siblings are detected only when both people have a recorded parent the other lacks; otherwise they show as full siblings.
+- Nodes can be dragged but snap back; positions are not saved yet.
 - Cousins are not yet split into the specific Urdu terms.
 - Importing merges by ID and does not detect duplicate people with different IDs.
 - Voice input depends on browser support. Chrome and Edge work, Firefox does not.

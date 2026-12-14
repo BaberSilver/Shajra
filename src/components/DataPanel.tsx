@@ -22,7 +22,7 @@ export function DataPanel() {
   }
 
   return (
-    <section className="card">
+    <section className="panel">
       <h2>{t('data.title')}</h2>
       <div className="row">
         <button type="button" onClick={() => exportSnapshot({ version: 1, people, relations })}>
@@ -33,7 +33,7 @@ export function DataPanel() {
         </button>
         <input ref={fileInput} type="file" accept="application/json" hidden onChange={onImport} />
       </div>
-      <p className="muted" role="status">
+      <p className="note" role="status">
         {message}
       </p>
     </section>

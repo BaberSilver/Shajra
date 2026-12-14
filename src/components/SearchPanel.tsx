@@ -1,28 +1,42 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useFamilyStore } from '../store/useFamilyStore'
-import { useSettingsStore } from '../store/useSettingsStore'
 import { describeRelation } from '../domain/relationEngine'
+import type { Person } from '../domain/types'
 import { useVoiceInput } from '../hooks/useVoiceInput'
+import { useFamilyStore } from '../store/useFamilyStore'
+import { useSelectionStore } from '../store/useSelectionStore'
+import { useSettingsStore } from '../store/useSettingsStore'
+
+const MAX_RESULTS = 6
+
+function findMatches(people: Person[], query: string): Person[] {
+  const q = query.trim().toLowerCase()
+  return q ? people.filter((p) => p.name.toLowerCase().includes(q)) : []
+}
 
 export function SearchPanel() {
   const { t } = useTranslation()
   const { people, relations } = useFamilyStore()
   const { meId, setMeId, language } = useSettingsStore()
+  const { selectedId, select } = useSelectionStore()
   const [query, setQuery] = useState('')
-  const voice = useVoiceInput(language, setQuery)
 
-  const matches = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    return q ? people.filter((p) => p.name.toLowerCase().includes(q)) : []
-  }, [people, query])
+  // A single match is the answer; several matches wait for a choice.
+  const updateQuery = (value: string) => {
+    setQuery(value)
+    const found = findMatches(people, value)
+    select(found.length === 1 ? found[0].id : null)
+  }
+  const voice = useVoiceInput(language, updateQuery)
+
+  const matches = useMemo(() => findMatches(people, query), [people, query])
+
+  if (people.length === 0) return null
 
   return (
-    <section className="card">
-      <h2>{t('search.title')}</h2>
-
-      <label>
-        {t('person.meSet')}
+    <div role="search" className="finder">
+      <label className="finder-me">
+        <span>{t('person.meSet')}</span>
         <select value={meId ?? ''} onChange={(e) => setMeId(e.target.value || null)}>
           <option value="" />
           {people.map((p) => (
@@ -33,49 +47,53 @@ export function SearchPanel() {
         </select>
       </label>
 
-      <div className="row">
+      <div className="finder-row">
         <input
           type="search"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => updateQuery(e.target.value)}
           placeholder={t('search.placeholder')}
           aria-label={t('search.placeholder')}
         />
         {voice.supported && (
           <button
             type="button"
+            className="finder-voice"
             onClick={voice.listening ? voice.stop : voice.start}
             aria-label={t('search.voice')}
             aria-pressed={voice.listening}
           >
-            🎤
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2Z"
+              />
+            </svg>
           </button>
         )}
       </div>
-      {voice.listening && <p className="muted">{t('search.listening')}</p>}
 
-      {!meId && query && <p className="muted">{t('search.needMe')}</p>}
-      {meId && query && matches.length === 0 && <p className="muted">{t('search.none')}</p>}
+      <div role="status" className="finder-status">
+        {voice.listening && <p>{t('search.listening')}</p>}
+        {!meId && query && <p>{t('search.needMe')}</p>}
+        {meId && query && matches.length === 0 && <p>{t('search.none')}</p>}
+      </div>
 
-      <ul className="results" aria-live="polite">
-        {meId &&
-          matches.map((p) => {
+      {meId && matches.length > 1 && (
+        <ul className="finder-results">
+          {matches.slice(0, MAX_RESULTS).map((p) => {
             const kin = describeRelation(meId, p.id, people, relations)
             return (
               <li key={p.id}>
-                <strong>{p.name}</strong>{' '}
-                {kin ? (
-                  <span>
-                    {kin === 'self' ? '' : `${t('search.isYour')} `}
-                    <mark>{t(`kin.${kin}`)}</mark>
-                  </span>
-                ) : (
-                  <span className="muted">{t('search.notConnected')}</span>
-                )}
+                <button type="button" aria-pressed={p.id === selectedId} onClick={() => select(p.id)}>
+                  <span>{p.name}</span>
+                  <span className="finder-kin">{kin ? t(`kin.${kin}`) : t('search.notConnected')}</span>
+                </button>
               </li>
             )
           })}
-      </ul>
-    </section>
+        </ul>
+      )}
+    </div>
   )
 }

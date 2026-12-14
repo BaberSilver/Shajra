@@ -23,7 +23,7 @@ export const useSettingsStore = create<SettingsState>()(
     (set) => ({
       language: 'en',
       theme: 'light',
-      accent: 'green',
+      accent: 'blue',
       meId: null,
       setLanguage: (language) => set({ language }),
       setTheme: (theme) => set({ theme }),

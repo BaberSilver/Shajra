@@ -1,5 +1,9 @@
-import { useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Answer } from './components/Answer'
+import { AppearancePanel } from './components/AppearancePanel'
 import { DataPanel } from './components/DataPanel'
+import { Drawer } from './components/Drawer'
 import { FamilyGraph } from './components/FamilyGraph'
 import { Header } from './components/Header'
 import { PersonForm } from './components/PersonForm'
@@ -9,8 +13,11 @@ import { useFamilyStore } from './store/useFamilyStore'
 import { useSettingsStore } from './store/useSettingsStore'
 
 export default function App() {
-  const load = useFamilyStore((s) => s.load)
+  const { t } = useTranslation()
+  const { load, people, loaded } = useFamilyStore()
   const { theme, accent } = useSettingsStore()
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const closeDrawer = useCallback(() => setDrawerOpen(false), [])
 
   useEffect(() => {
     void load()
@@ -24,15 +31,27 @@ export default function App() {
 
   return (
     <div className="app">
-      <Header />
-      <main className="layout">
-        <aside className="sidebar">
+      <Header menuOpen={drawerOpen} onMenu={() => setDrawerOpen((open) => !open)} />
+      <main className="stage">
+        <FamilyGraph />
+        <SearchPanel />
+        <Answer />
+
+        {loaded && people.length === 0 && !drawerOpen && (
+          <div className="empty">
+            <p>{t('person.empty')}</p>
+            <button type="button" className="primary" onClick={() => setDrawerOpen(true)}>
+              {t('person.emptyAction')}
+            </button>
+          </div>
+        )}
+
+        <Drawer open={drawerOpen} onClose={closeDrawer}>
           <PersonForm />
           <RelationForm />
-          <SearchPanel />
           <DataPanel />
-        </aside>
-        <FamilyGraph />
+          <AppearancePanel />
+        </Drawer>
       </main>
     </div>
   )

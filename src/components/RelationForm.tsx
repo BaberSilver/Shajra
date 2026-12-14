@@ -30,7 +30,7 @@ export function RelationForm() {
   )
 
   return (
-    <form className="card" onSubmit={submit}>
+    <form className="panel" onSubmit={submit}>
       <h2>{t('relation.add')}</h2>
 
       <label>

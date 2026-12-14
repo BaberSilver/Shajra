@@ -22,7 +22,7 @@ export function PersonForm() {
   }
 
   return (
-    <form className="card" onSubmit={submit}>
+    <form className="panel" onSubmit={submit}>
       <h2>{t('person.add')}</h2>
 
       <label>

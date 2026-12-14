@@ -1,44 +1,47 @@
 import { useTranslation } from 'react-i18next'
-import { useSettingsStore, type Accent, type Language } from '../store/useSettingsStore'
+import { useSettingsStore } from '../store/useSettingsStore'
 
-const ACCENTS: Accent[] = ['green', 'blue', 'rose', 'amber']
+interface HeaderProps {
+  menuOpen: boolean
+  onMenu: () => void
+}
 
-export function Header() {
+export function Header({ menuOpen, onMenu }: HeaderProps) {
   const { t } = useTranslation()
-  const { language, theme, accent, setLanguage, setTheme, setAccent } = useSettingsStore()
+  const { language, theme, setLanguage, setTheme } = useSettingsStore()
+  const nextLanguage = language === 'en' ? 'ur' : 'en'
 
   return (
     <header className="header">
-      <div>
-        <h1>{t('app.title')}</h1>
-        <p className="muted">{t('app.tagline')}</p>
-      </div>
+      <h1 className="brand">{t('app.title')}</h1>
 
       <div className="header-controls">
-        <label>
-          <span className="visually-hidden">{t('nav.language')}</span>
-          <select value={language} onChange={(e) => setLanguage(e.target.value as Language)}>
-            <option value="en">English</option>
-            <option value="ur">اردو</option>
-          </select>
-        </label>
+        <button
+          type="button"
+          className="quiet"
+          lang={nextLanguage}
+          onClick={() => setLanguage(nextLanguage)}
+        >
+          {nextLanguage === 'ur' ? 'اردو' : 'English'}
+        </button>
 
-        <div role="group" aria-label={t('nav.accent')} className="swatches">
-          {ACCENTS.map((a) => (
-            <button
-              key={a}
-              type="button"
-              className={`swatch swatch-${a}`}
-              aria-pressed={accent === a}
-              aria-label={a}
-              onClick={() => setAccent(a)}
-            />
-          ))}
-        </div>
+        <button
+          type="button"
+          className="quiet"
+          aria-label={t('nav.theme')}
+          onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+        >
+          <span aria-hidden="true">{theme === 'light' ? '☾' : '☀'}</span>
+        </button>
 
-        <button type="button" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>
-          {theme === 'light' ? '🌙' : '☀️'}
-          <span className="visually-hidden">{t('nav.theme')}</span>
+        <button
+          type="button"
+          className="primary"
+          aria-expanded={menuOpen}
+          aria-controls="drawer"
+          onClick={onMenu}
+        >
+          {t('nav.menu')}
         </button>
       </div>
     </header>
