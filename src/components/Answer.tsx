@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { describeRelation } from '../domain/relationEngine'
+import { useDisplayName } from '../hooks/useDisplayName'
 import { useFamilyStore } from '../store/useFamilyStore'
 import { useSelectionStore } from '../store/useSelectionStore'
 import { useSettingsStore, type Language } from '../store/useSettingsStore'
@@ -7,8 +8,9 @@ import { useSettingsStore, type Language } from '../store/useSettingsStore'
 const OTHER: Record<Language, Language> = { en: 'ur', ur: 'en' }
 
 /** The one big answer: what the selected person is to "me", in both languages. */
-export function Answer() {
+export function Answer({ onEdit }: { onEdit: () => void }) {
   const { t } = useTranslation()
+  const nameOf = useDisplayName()
   const { people, relations } = useFamilyStore()
   const { meId, language } = useSettingsStore()
   const { selectedId, select } = useSelectionStore()
@@ -30,13 +32,13 @@ export function Answer() {
         <p className="answer-note">{t('search.needMe')}</p>
       ) : !kin ? (
         <>
-          <p className="answer-lead">{person.name}</p>
+          <p className="answer-lead">{nameOf(person)}</p>
           <p className="answer-note">{t('search.notConnected')}</p>
         </>
       ) : (
         <>
           <p className="answer-lead">
-            {person.name}
+            {nameOf(person)}
             {kin !== 'self' && ` ${t('search.isYour')}`}
           </p>
           <p className="answer-kin">{t(`kin.${kin}`)}</p>
@@ -49,6 +51,10 @@ export function Answer() {
           </p>
         </>
       )}
+
+      <button type="button" className="quiet answer-edit" onClick={onEdit}>
+        {t('person.edit')}
+      </button>
     </section>
   )
 }

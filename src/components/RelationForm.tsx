@@ -2,20 +2,24 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFamilyStore } from '../store/useFamilyStore'
 import type { RelationType } from '../domain/types'
+import { useDisplayName } from '../hooks/useDisplayName'
 
 export function RelationForm() {
   const { t } = useTranslation()
+  const nameOf = useDisplayName()
   const { people, addRelation } = useFamilyStore()
   const [first, setFirst] = useState('')
   const [second, setSecond] = useState('')
   const [type, setType] = useState<RelationType>('parent')
+  const [error, setError] = useState('')
 
   if (people.length < 2) return null
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (!first || !second) return
-    await addRelation(type, first, second)
+    const result = await addRelation(type, first, second)
+    setError(result.ok ? '' : t(`relation.errors.${result.reason}`))
   }
 
   const options = (
@@ -23,7 +27,7 @@ export function RelationForm() {
       <option value="" />
       {people.map((p) => (
         <option key={p.id} value={p.id}>
-          {p.name}
+          {nameOf(p)}
         </option>
       ))}
     </>
@@ -58,6 +62,9 @@ export function RelationForm() {
       <button type="submit" className="primary">
         {t('relation.submit')}
       </button>
+      <p className="error" role="alert">
+        {error}
+      </p>
     </form>
   )
 }

@@ -1,9 +1,18 @@
-import { useMemo } from 'react'
-import { Background, Controls, ReactFlow, type Edge, type Node } from '@xyflow/react'
+import { useMemo, useState } from 'react'
+import {
+  Background,
+  Controls,
+  ReactFlow,
+  type Edge,
+  type Node,
+  type OnNodesChange,
+  type XYPosition,
+} from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import { useTranslation } from 'react-i18next'
 import { layoutFamily } from '../domain/layout'
 import { findPath } from '../domain/relationEngine'
+import { useDisplayName } from '../hooks/useDisplayName'
 import { useFamilyStore } from '../store/useFamilyStore'
 import { useSelectionStore } from '../store/useSelectionStore'
 import { useSettingsStore } from '../store/useSettingsStore'
@@ -15,9 +24,12 @@ const pairKey = (a: string, b: string) => [a, b].sort().join('|')
 
 export function FamilyGraph() {
   const { t } = useTranslation()
-  const { people, relations } = useFamilyStore()
+  const nameOf = useDisplayName()
+  const { people, relations, movePerson } = useFamilyStore()
   const { meId, theme } = useSettingsStore()
   const { selectedId, select } = useSelectionStore()
+  /** Where nodes are while being dragged; saved to the database on release. */
+  const [dragging, setDragging] = useState<Record<string, XYPosition>>({})
 
   /** People and links on the way from "me" to the selected person. */
   const path = useMemo(() => {
@@ -36,19 +48,25 @@ export function FamilyGraph() {
     return { ids, links }
   }, [meId, selectedId, people, relations])
 
-  const positions = useMemo(
-    () => new Map(layoutFamily(people, relations).map((p) => [p.id, p])),
-    [people, relations],
-  )
+  /** Automatic layout, overridden by any position the user saved by dragging. */
+  const positions = useMemo(() => {
+    const placed = new Map<string, XYPosition>()
+    const automatic = new Map(layoutFamily(people, relations).map((p) => [p.id, p]))
+    for (const p of people) {
+      const auto = automatic.get(p.id)
+      placed.set(p.id, p.x !== undefined && p.y !== undefined ? { x: p.x, y: p.y } : { x: auto?.x ?? 0, y: auto?.y ?? 0 })
+    }
+    return placed
+  }, [people, relations])
 
   const nodes = useMemo<Node[]>(
     () =>
       people.map((p) => ({
         id: p.id,
         type: 'person',
-        position: { x: positions.get(p.id)?.x ?? 0, y: positions.get(p.id)?.y ?? 0 },
-        data: { label: p.name },
-        ariaLabel: p.name,
+        position: dragging[p.id] ?? positions.get(p.id) ?? { x: 0, y: 0 },
+        data: { label: nameOf(p) },
+        ariaLabel: nameOf(p),
         className: [
           'node',
           `node-${p.gender}`,
@@ -59,7 +77,7 @@ export function FamilyGraph() {
           .filter(Boolean)
           .join(' '),
       })),
-    [people, positions, meId, selectedId, path],
+    [people, positions, dragging, nameOf, meId, selectedId, path],
   )
 
   const edges = useMemo<Edge[]>(
@@ -72,7 +90,8 @@ export function FamilyGraph() {
           return { ...base, className, sourceHandle: 'bottom', targetHandle: 'top' }
         }
         // Spouses: leave from the side that faces the partner.
-        const fromIsLeft = (positions.get(r.from)?.x ?? 0) <= (positions.get(r.to)?.x ?? 0)
+        const x = (id: string) => (dragging[id] ?? positions.get(id))?.x ?? 0
+        const fromIsLeft = x(r.from) <= x(r.to)
         return {
           ...base,
           className,
@@ -82,8 +101,26 @@ export function FamilyGraph() {
           targetHandle: 'left',
         }
       }),
-    [relations, positions, path],
+    [relations, positions, dragging, path],
   )
+
+  const onNodesChange: OnNodesChange = (changes) => {
+    for (const change of changes) {
+      if (change.type === 'position' && change.position) {
+        const { id, position } = change
+        setDragging((current) => ({ ...current, [id]: position }))
+      }
+    }
+  }
+
+  const onNodeDragStop = async (_: unknown, node: Node) => {
+    await movePerson(node.id, node.position.x, node.position.y)
+    setDragging((current) => {
+      const next = { ...current }
+      delete next[node.id]
+      return next
+    })
+  }
 
   return (
     <section className="graph" aria-label={t('graph.title')}>
@@ -95,6 +132,8 @@ export function FamilyGraph() {
         fitView
         fitViewOptions={{ padding: 0.35, maxZoom: 1.1 }}
         nodesConnectable={false}
+        onNodesChange={onNodesChange}
+        onNodeDragStop={onNodeDragStop}
         onNodeClick={(_, node) => select(node.id)}
         onPaneClick={() => select(null)}
         proOptions={{ hideAttribution: true }}

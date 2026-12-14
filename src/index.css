@@ -89,6 +89,10 @@ legend { font-size: 0.9rem; margin-bottom: 0.25rem; padding: 0; }
 .row { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; }
 .row input { flex: 1; min-width: 0; }
 .note { color: var(--muted); font-size: 0.875rem; }
+.error { color: var(--path); font-size: 0.9rem; }
+.error:not(:empty) { margin-top: 0.5rem; }
+button.danger { background: var(--path); border-color: var(--path); color: #fff; font-weight: 600; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* App frame: slim bar on top, the tree fills the rest */
 .app { height: 100dvh; display: flex; flex-direction: column; }
@@ -136,11 +140,35 @@ legend { font-size: 0.9rem; margin-bottom: 0.25rem; padding: 0; }
 .answer-kin { font-family: var(--serif); font-size: clamp(2rem, 7vw, 3rem); font-weight: 600; line-height: 1.5; color: var(--path); }
 .answer-alt { font-family: var(--serif); font-size: 1.3rem; color: var(--muted); }
 .answer-note { color: var(--ink); }
+.answer-edit { margin-top: 0.5rem; padding-inline: 0; color: var(--accent); text-decoration: underline; }
 
 .empty {
   position: absolute; z-index: 5; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1rem;
   font-family: var(--serif); font-size: 1.5rem; text-align: center; padding: 1rem;
 }
+
+/* Who are you? Shown over the tree until "me" is chosen */
+.identity {
+  position: absolute; z-index: 15; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: min(26rem, calc(100% - 1.5rem)); max-height: calc(100% - 1.5rem); overflow-y: auto; padding: 1.25rem;
+  background: var(--surface); border: 1.5px solid var(--ink); border-radius: var(--radius); box-shadow: var(--stamp);
+}
+.identity h2 { font-size: 1.4rem; margin-bottom: 0.25rem; }
+.identity-list { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: 0.5rem; }
+.identity-list button { width: 100%; text-align: start; font-family: var(--serif); font-size: 1.1rem; }
+.identity-list button:hover { border-color: var(--accent); background: var(--paper); }
+
+/* Reviewing a shared file */
+.review { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.review h3 { margin: 0 0 0.5rem; font-family: var(--serif); font-size: 1.05rem; }
+.review-list { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.75rem; }
+.review-list li { display: grid; gap: 0.25rem; }
+.review-list label.inline { margin: 0; align-items: flex-start; }
+.review-list input[type='checkbox'] { min-width: 20px; min-height: 20px; margin-top: 0.15rem; }
+.review-same { margin: 0 0 0 1.75rem; font-size: 0.85rem; color: var(--muted); }
+.review-same select { min-height: 36px; }
+:root[dir='rtl'] .review-same { margin: 0 1.75rem 0 0; }
+.panel-sub { margin-top: 1rem; }
 
 /* Drawer / bottom sheet */
 .drawer {

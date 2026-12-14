@@ -22,7 +22,15 @@
     "me": "This is me",
     "meSet": "You are",
     "empty": "Start by adding yourself.",
-    "emptyAction": "Add yourself"
+    "emptyAction": "Add yourself",
+    "edit": "Edit person",
+    "editTitle": "Edit {{name}}",
+    "nameAlt": "Name in the other script (optional)",
+    "nameAltHint": "The Urdu or English spelling, so search finds either.",
+    "save": "Save changes",
+    "delete": "Delete person",
+    "deleteYes": "Yes, delete",
+    "deleteConfirm": "Delete {{name}} and all their links? This can't be undone."
   },
   "relation": {
     "add": "Connect people",
@@ -32,7 +40,12 @@
       "parent": "Parent",
       "spouse": "Spouse"
     },
-    "submit": "Connect"
+    "submit": "Connect",
+    "errors": {
+      "self": "A person can't be connected to themselves.",
+      "duplicate": "These two are already connected.",
+      "cycle": "That would make someone their own ancestor."
+    }
   },
   "search": {
     "title": "Find a relative",
@@ -48,8 +61,9 @@
     "title": "Share & backup",
     "export": "Export file",
     "import": "Import file",
-    "imported": "Imported successfully.",
-    "importFailed": "That file could not be read."
+    "imported": "Added {{count}} items.",
+    "importFailed": "That file is not a Shajra file, or it is damaged.",
+    "hint": "Send your file to family. When they send it back with their changes, you choose which to keep."
   },
   "graph": {
     "title": "Family tree"
@@ -118,5 +132,30 @@
   },
   "answer": {
     "clear": "Clear selection"
+  },
+  "common": {
+    "cancel": "Cancel"
+  },
+  "identity": {
+    "title": "Which one are you?",
+    "hint": "Pick yourself and we'll show what everyone is to you.",
+    "none": "I'm not in this tree"
+  },
+  "review": {
+    "title": "Review the changes",
+    "empty": "Nothing new in this file.",
+    "addPerson": "New person: {{name}}",
+    "editPerson": "Rename {{before}} to {{after}}",
+    "addParent": "{{from}} is a parent of {{to}}",
+    "addSpouse": "{{from}} is married to {{to}}",
+    "sameAs": "Same person as",
+    "newPerson": "A new person",
+    "apply": "Add {{count}} selected",
+    "skipped": "{{count}} links were skipped because they don't fit the tree."
+  },
+  "tree": {
+    "title": "Tree layout",
+    "hint": "Drag people to rearrange them. The positions are saved on this device.",
+    "reset": "Reset positions"
   }
 }

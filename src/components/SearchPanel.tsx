@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { describeRelation } from '../domain/relationEngine'
+import { nameMatches } from '../domain/names'
 import type { Person } from '../domain/types'
+import { useDisplayName } from '../hooks/useDisplayName'
 import { useVoiceInput } from '../hooks/useVoiceInput'
 import { useFamilyStore } from '../store/useFamilyStore'
 import { useSelectionStore } from '../store/useSelectionStore'
@@ -9,13 +11,12 @@ import { useSettingsStore } from '../store/useSettingsStore'
 
 const MAX_RESULTS = 6
 
-function findMatches(people: Person[], query: string): Person[] {
-  const q = query.trim().toLowerCase()
-  return q ? people.filter((p) => p.name.toLowerCase().includes(q)) : []
-}
+const findMatches = (people: Person[], query: string): Person[] =>
+  people.filter((p) => nameMatches(p, query))
 
 export function SearchPanel() {
   const { t } = useTranslation()
+  const nameOf = useDisplayName()
   const { people, relations } = useFamilyStore()
   const { meId, setMeId, language } = useSettingsStore()
   const { selectedId, select } = useSelectionStore()
@@ -41,7 +42,7 @@ export function SearchPanel() {
           <option value="" />
           {people.map((p) => (
             <option key={p.id} value={p.id}>
-              {p.name}
+              {nameOf(p)}
             </option>
           ))}
         </select>
@@ -86,7 +87,7 @@ export function SearchPanel() {
             return (
               <li key={p.id}>
                 <button type="button" aria-pressed={p.id === selectedId} onClick={() => select(p.id)}>
-                  <span>{p.name}</span>
+                  <span>{nameOf(p)}</span>
                   <span className="finder-kin">{kin ? t(`kin.${kin}`) : t('search.notConnected')}</span>
                 </button>
               </li>
