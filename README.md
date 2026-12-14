@@ -17,6 +17,7 @@ or Urdu (chacha, chachi, khala, mamu, nana, dada, ...).
 - **Move people**: drag nodes to arrange the tree. Positions are saved on this device, and "Reset positions" returns to the automatic layout.
 - **Edit and delete**: tap a person, then "Edit person".
 - **Who are you?**: if a tree has people but none is you (for example after an import), the app asks you to pick yourself instead of adding a duplicate.
+- **Made for phones**: touch-sized controls, safe-area padding for notches, a bottom-sheet drawer, and a share sheet for sending your file (WhatsApp, email) where the browser supports it. When you pick someone, the tree zooms to the path between you and them.
 - **Installable and offline**: a web manifest and a small service worker let the app be installed and opened without a connection after the first visit.
 - **Voice search**: speak a name, in browsers that support the Web Speech API.
 - **Customizable UI**: a paper-and-ink look in light and dark themes, with four accent colors. Add, connect, share and appearance controls live in a drawer (a bottom sheet on phones).
@@ -32,6 +33,8 @@ or Urdu (chacha, chachi, khala, mamu, nana, dada, ...).
 | Graph | React Flow (`@xyflow/react`) |
 | i18n | i18next + react-i18next, with RTL support |
 | Theming | CSS variables switched by `data-theme` / `data-accent` |
+| Fonts | Newsreader and Noto Nastaliq Urdu, bundled with `@fontsource` (no external requests) |
+| Hosting | Static files; GitHub Pages workflow included |
 
 ## Getting started
 
@@ -142,6 +145,23 @@ UI component ──► relationEngine (pure functions over store data)
 - **Translations are plain data.** Adding a language means adding one JSON file. No code changes.
 - **Theming uses CSS variables.** Colors are tokens on `:root`, so a new theme is a new set of values.
 
+## Putting it online
+
+The app is static files, so any static host works. The repo includes a GitHub Pages workflow, [.github/workflows/deploy.yml](.github/workflows/deploy.yml).
+
+**One-time setup**
+1. Push the repo to GitHub (GitHub Pages needs a public repo on the free plan).
+2. In the repo, open Settings, then Pages, and set Source to **GitHub Actions**.
+3. Push to `main`. The workflow runs lint and tests, builds, and publishes.
+
+The site is then at `https://<user>.github.io/<repo>/`. The workflow sets the sub-path through the `BASE_PATH` environment variable. For a custom domain or another host (Netlify, Cloudflare Pages), build with `npm run build` and publish `dist/`; leave `BASE_PATH` unset when the site is at the root.
+
+**Updating the site.** Push to `main` and it redeploys. Each build stamps the service worker with a new id, so installed copies pick up the new version the next time they are opened online and old caches are deleted.
+
+**Where the data lives.** Each person's tree stays in their own browser (IndexedDB), under the site's address. Updating the site never touches it, and database changes ship as versioned migrations (`src/db/db.ts`). Two things to know:
+- Moving the site to a different address starts every visitor with an empty tree there, so ask people to export first.
+- Clearing site data or uninstalling the browser removes the tree. Export a backup now and then.
+
 ## Extending the app
 
 **Add a language.** Create `src/i18n/locales/<code>.json` with the same keys as `en.json`. Register it in `src/i18n/index.ts` and add it to the `Language` type and the header dropdown. If it is right-to-left, add it to `RTL_LANGUAGES`.
@@ -172,7 +192,7 @@ yourself.
 - Half-siblings are detected only when both people have a recorded parent the other lacks; otherwise they show as full siblings.
 - Names are not transliterated automatically; you type the second spelling yourself.
 - Deleting a person in a returned file does not delete them from yours; reviews only propose additions and edits.
-- Fonts load from Google Fonts. They are cached after the first visit, but the very first visit needs a connection to get them.
+- Fonts are bundled with the app. The Urdu font is split into pieces that load when first needed, so a device that has never shown Urdu while online may fall back to a system font offline.
 - Cousins are not yet split into the specific Urdu terms.
 - Importing merges by ID and does not detect duplicate people with different IDs.
 - Voice input depends on browser support. Chrome and Edge work, Firefox does not.
