@@ -58,9 +58,9 @@ function FitToPath({ order, selectedId }: { order: string[]; selectedId: string 
 export function FamilyGraph() {
   const { t } = useTranslation()
   const nameOf = useDisplayName()
-  const { people, relations, movePerson } = useFamilyStore()
+  const { people, relations, movePeople } = useFamilyStore()
   const { meId, theme } = useSettingsStore()
-  const { selectedId, select } = useSelectionStore()
+  const { selectedId, select, markMode, marked, toggleMark } = useSelectionStore()
   /** Where nodes are while being dragged; saved to the database on release. */
   const [dragging, setDragging] = useState<Record<string, XYPosition>>({})
   const [sizes, setSizes] = useState<Record<string, { width: number; height: number }>>({})
@@ -103,7 +103,9 @@ export function FamilyGraph() {
         id: p.id,
         type: 'person',
         position: dragging[p.id] ?? positions.get(p.id) ?? { x: 0, y: 0 },
-        measured : sizes[p.id],
+        measured: sizes[p.id],
+        // Marked people are React Flow's selection, so dragging one drags the whole group.
+        selected: marked.includes(p.id),
         data: { label: nameOf(p) },
         ariaLabel: nameOf(p),
         className: [
@@ -112,11 +114,12 @@ export function FamilyGraph() {
           p.id === meId && 'node-me',
           path.ids.has(p.id) && 'node-path',
           p.id === selectedId && 'node-selected',
+          marked.includes(p.id) && 'node-marked',
         ]
           .filter(Boolean)
           .join(' '),
       })),
-    [people, positions, dragging, nameOf, meId, selectedId, path, sizes],
+    [people, positions, dragging, nameOf, meId, selectedId, marked, path, sizes],
   )
 
   const edges = useMemo<Edge[]>(
@@ -156,13 +159,20 @@ export function FamilyGraph() {
     }
   }
 
-  const onNodeDragStop = async (_: unknown, node: Node) => {
-    await movePerson(node.id, node.position.x, node.position.y)
+  const onNodeDragStop = async (_: unknown, node: Node, moved: Node[]) => {
+    const group = moved.length > 0 ? moved : [node]
+    await movePeople(group.map((n) => ({ id: n.id, x: n.position.x, y: n.position.y })))
     setDragging((current) => {
       const next = { ...current }
-      delete next[node.id]
+      for (const n of group) delete next[n.id]
       return next
     })
+  }
+
+  // In "select several" mode, or with Shift/Ctrl/Cmd held, a click marks the person instead of showing the relation.
+  const onNodeClick = (event: React.MouseEvent, node: Node) => {
+    if (markMode || event.shiftKey || event.ctrlKey || event.metaKey) toggleMark(node.id)
+    else select(node.id)
   }
 
   return (
@@ -177,7 +187,7 @@ export function FamilyGraph() {
         nodesConnectable={false}
         onNodesChange={onNodesChange}
         onNodeDragStop={onNodeDragStop}
-        onNodeClick={(_, node) => select(node.id)}
+        onNodeClick={onNodeClick}
         onPaneClick={() => select(null)}
         proOptions={{ hideAttribution: true }}
       >

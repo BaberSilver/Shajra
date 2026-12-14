@@ -51,6 +51,21 @@ export const familyRepository = {
     })
   },
 
+  async removePeople(ids: string[]): Promise<void> {
+    await db.transaction('rw', db.people, db.relations, async () => {
+      await db.people.bulkDelete(ids)
+      await db.relations.where('from').anyOf(ids).delete()
+      await db.relations.where('to').anyOf(ids).delete()
+    })
+  },
+
+  /** Saves the positions of several nodes at once (a group drag). */
+  async movePeople(moves: { id: string; x: number; y: number }[]): Promise<void> {
+    await db.transaction('rw', db.people, async () => {
+      await Promise.all(moves.map(({ id, x, y }) => db.people.update(id, { x, y })))
+    })
+  },
+
   async addRelation(type: RelationType, from: string, to: string): Promise<Relation> {
     const relation: Relation = { id: crypto.randomUUID(), type, from, to }
     await db.relations.add(relation)

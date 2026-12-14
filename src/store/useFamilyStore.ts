@@ -15,9 +15,11 @@ interface FamilyState {
   load: () => Promise<void>
   addPerson: (name: string, gender: Gender, nameAlt?: string) => Promise<Person>
   updatePerson: (id: string, changes: Pick<Partial<Person>, 'name' | 'nameAlt' | 'gender'>) => Promise<void>
-  movePerson: (id: string, x: number, y: number) => Promise<void>
+  movePeople: (moves: { id: string; x: number; y: number }[]) => Promise<void>
   resetPositions: () => Promise<void>
   removePerson: (id: string) => Promise<void>
+  /** Deletes several people (and their links) as one undoable step. */
+  removePeople: (ids: string[]) => Promise<void>
   /** Adds the link unless it would be invalid; the result says why not. */
   addRelation: (type: RelationType, from: string, to: string) => Promise<RelationCheck>
   removeRelation: (id: string) => Promise<void>
@@ -61,8 +63,8 @@ export const useFamilyStore = create<FamilyState>((set, get) => {
       })
       await refresh()
     },
-    movePerson: async (id, x, y) => {
-      await familyRepository.updatePerson(id, { x, y })
+    movePeople: async (moves) => {
+      await familyRepository.movePeople(moves)
       await refresh()
     },
     resetPositions: async () => {
@@ -73,6 +75,11 @@ export const useFamilyStore = create<FamilyState>((set, get) => {
     removePerson: async (id) => {
       remember()
       await familyRepository.removePerson(id)
+      await refresh()
+    },
+    removePeople: async (ids) => {
+      remember()
+      await familyRepository.removePeople(ids)
       await refresh()
     },
     addRelation: async (type, from, to) => {

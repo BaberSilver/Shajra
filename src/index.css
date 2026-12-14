@@ -133,6 +133,10 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .finder-voice { display: grid; place-items: center; width: 44px; padding: 0; }
 .finder-voice[aria-pressed='true'] { background: var(--path); border-color: var(--path); color: #fff; }
 .finder-status:not(:empty) { margin-bottom: 0.5rem; font-size: 0.875rem; color: var(--muted); }
+.marks { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+.marks button { min-height: 36px; }
+.marks button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.marks .note { flex: 1 1 8rem; }
 /* Closest names as a row of chips above the box, the typed letters marked */
 .finder-results { list-style: none; margin: 0 0 0.5rem; padding: 0 0 0.25rem; display: flex; gap: 0.5rem; overflow-x: auto; }
 .finder-results li { flex: none; }
@@ -221,6 +225,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .react-flow__node.node-female { background: var(--female); border-radius: 18px; }
 .react-flow__node.node-me { outline: 2px solid var(--ink); outline-offset: 3px; font-weight: 600; }
 .react-flow__node.node-path { border-color: var(--path); border-width: 2.5px; }
+.react-flow__node.node-marked { outline: 2.5px dashed var(--accent); outline-offset: 3px; }
 .react-flow__node.node-selected { box-shadow: 0 0 0 4px var(--path); }
 .react-flow__handle { opacity: 0; pointer-events: none; }
 

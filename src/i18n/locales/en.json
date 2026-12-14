@@ -182,5 +182,14 @@
     "gold": "Gold",
     "rose": "Rose",
     "lilac": "Lilac"
+  },
+  "marks": {
+    "toggle": "Select several",
+    "hint": "Tap people to mark them. Drag one to move them all.",
+    "count_one": "{{count}} selected. Drag one to move them all.",
+    "count_other": "{{count}} selected. Drag one to move them all.",
+    "delete": "Delete",
+    "deleteYes": "Delete {{count}}?",
+    "clear": "Clear"
   }
 }

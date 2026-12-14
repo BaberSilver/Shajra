@@ -6,6 +6,7 @@ import type { Person } from '../domain/types'
 import { useDisplayName } from '../hooks/useDisplayName'
 import { kinLabel } from '../i18n/kin'
 import { useVoiceInput } from '../hooks/useVoiceInput'
+import { MarkControls } from './MarkControls'
 import { useFamilyStore } from '../store/useFamilyStore'
 import { useSelectionStore } from '../store/useSelectionStore'
 import { useSettingsStore } from '../store/useSettingsStore'
@@ -48,6 +49,8 @@ export function SearchPanel() {
           ))}
         </select>
       </label>
+
+      <MarkControls />
 
       {matches.length > 0 && (
         <ul className="finder-results">
