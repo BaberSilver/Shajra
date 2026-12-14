@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useMemo, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import {
   Background,
   Controls,
@@ -60,7 +60,9 @@ export function FamilyGraph() {
   const nameOf = useDisplayName()
   const { people, relations, movePeople } = useFamilyStore()
   const { meId, theme } = useSettingsStore()
-  const { selectedId, select, markMode, marked, toggleMark } = useSelectionStore()
+  const { selectedId, select, markMode, marked, toggleMark, setMarked } = useSelectionStore()
+  /** True while a selection rectangle is being dragged; only then do React Flow's selection changes mark people. */
+  const boxing = useRef(false)
   /** Where nodes are while being dragged; saved to the database on release. */
   const [dragging, setDragging] = useState<Record<string, XYPosition>>({})
   const [sizes, setSizes] = useState<Record<string, { width: number; height: number }>>({})
@@ -147,7 +149,14 @@ export function FamilyGraph() {
   )
 
   const onNodesChange: OnNodesChange = (changes) => {
+    const boxed = new Set(marked)
+    let boxChanged = false
     for (const change of changes) {
+      if (change.type === 'select' && boxing.current) {
+        boxChanged = true
+        if (change.selected) boxed.add(change.id)
+        else boxed.delete(change.id)
+      }
       if (change.type === 'position' && change.position) {
         const { id, position } = change
         setDragging((current) => ({ ...current, [id]: position }))
@@ -157,6 +166,7 @@ export function FamilyGraph() {
         setSizes((s)=> ({ ...s, [id]: dimensions }))
       }
     }
+    if (boxChanged) setMarked([...boxed])
   }
 
   const onNodeDragStop = async (_: unknown, node: Node, moved: Node[]) => {
@@ -185,6 +195,12 @@ export function FamilyGraph() {
         fitView
         fitViewOptions={{ padding: 0.35, maxZoom: 1.1 }}
         nodesConnectable={false}
+        // Drag a rectangle to mark people: always with Shift held, and without it in "select several" mode
+        // (then the tree is moved with the right/middle mouse button, or two fingers on a touch screen).
+        selectionOnDrag={markMode}
+        panOnDrag={markMode ? [1, 2] : true}
+        onSelectionStart={() => { boxing.current = true }}
+        onSelectionEnd={() => { boxing.current = false }}
         onNodesChange={onNodesChange}
         onNodeDragStop={onNodeDragStop}
         onNodeClick={onNodeClick}

@@ -21,7 +21,7 @@ or Urdu (chacha, chachi, khala, mamu, nana, dada, ...).
 - **Installable and offline**: a web manifest and a small service worker let the app be installed and opened without a connection after the first visit.
 - **Search bar at the bottom**: the letters you type are echoed, and the closest names appear as chips with the matching letters marked, each with its relation to you.
 - **Undo and remove**: the ↶ button in the header undoes the last add, edit, delete, link or import (30 steps; dragging is not counted). "Remove everything" in the Share tab clears the tree, and Undo brings it back.
-- **Select several**: press "Select several" (or hold Shift/Ctrl while clicking), tap people to mark them, then drag one to move the whole group or delete them together (undoable).
+- **Select several**: press "Select several" (or hold Shift/Ctrl while clicking), tap people to mark them (on a computer you can also drag a rectangle: hold Shift, or just drag while the button is on; the right mouse button then moves the tree), then drag one to move the whole group or delete them together (undoable).
 - **Box colours**: pick a fill colour for male and female boxes in the palette popover.
 - **Voice search**: speak a name, in browsers that support the Web Speech API.
 - **Customizable UI**: a paper-and-ink look in light and dark themes, with four accent colors. Add, connect and share live in a drawer (a bottom sheet on phones); accent colors and reset positions are in a palette popover in the header.

@@ -10,6 +10,7 @@ interface SelectionState {
   marked: string[]
   setMarkMode: (on: boolean) => void
   toggleMark: (id: string) => void
+  setMarked: (ids: string[]) => void
   clearMarks: () => void
 }
 
@@ -21,5 +22,6 @@ export const useSelectionStore = create<SelectionState>((set) => ({
   setMarkMode: (markMode) => set(markMode ? { markMode } : { markMode, marked: [] }),
   toggleMark: (id) =>
     set((s) => ({ marked: s.marked.includes(id) ? s.marked.filter((m) => m !== id) : [...s.marked, id] })),
+  setMarked: (marked) => set({ marked }),
   clearMarks: () => set({ marked: [] }),
 }))
