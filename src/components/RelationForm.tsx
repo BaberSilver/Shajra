@@ -13,7 +13,7 @@ export function RelationForm() {
   const [type, setType] = useState<RelationType>('parent')
   const [error, setError] = useState('')
 
-  if (people.length < 2) return null
+  if (people.length < 2) return <p className="note">{t('relation.needTwo')}</p>
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()

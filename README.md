@@ -15,7 +15,7 @@ or Urdu (chacha, chachi, khala, mamu, nana, dada, ...).
 - **Safe imports**: files are validated, unknown fields are dropped, and links to missing people are removed. Links that would make someone their own ancestor are refused.
 - **Names in both scripts**: give a person an Urdu and an English spelling. The app shows the one that matches the interface language, and search finds either.
 - **Move people**: drag nodes to arrange the tree. Positions are saved on this device, and "Reset positions" returns to the automatic layout.
-- **Edit and delete**: tap a person, then "Edit person".
+- **Edit and delete**: tap a person, then "Edit person". The drawer is split into tabs (Edit, Add, Connect, Share, Look) so each task has its own page.
 - **Who are you?**: if a tree has people but none is you (for example after an import), the app asks you to pick yourself instead of adding a duplicate.
 - **Made for phones**: touch-sized controls, safe-area padding for notches, a bottom-sheet drawer, and a share sheet for sending your file (WhatsApp, email) where the browser supports it. When you pick someone, the tree zooms to the path between you and them.
 - **Installable and offline**: a web manifest and a small service worker let the app be installed and opened without a connection after the first visit.
@@ -147,13 +147,9 @@ UI component ──► relationEngine (pure functions over store data)
 
 ## Putting it online
 
-The app is static files, so any static host works. It is set up for **Netlify**, which serves it from the root of its own address (for example `https://shajra.netlify.app`).
+The app is static files, so any static host works. It is set up for **Netlify**, which serves it from the root of its own address (this project is at `https://shajra-family.netlify.app`).
 
-**One-time setup**
-1. Push the repo to GitHub.
-2. On [netlify.com](https://www.netlify.com), sign in with GitHub, choose **Add new site, Import an existing project**, and pick this repo.
-3. Netlify reads [netlify.toml](netlify.toml), so the build settings are already filled in (`npm run build`, publish `dist`).
-4. After the first deploy, open Site configuration, then **Change site name**, and enter `shajra`. The address becomes `https://shajra.netlify.app`, if the name is free.
+
 
 **Updating the site.** Push to `main` and Netlify rebuilds and redeploys. Each build stamps the service worker with an id derived from the built files (it only changes when the app does), so installed copies pick up the new version the next time they are opened online and old caches are deleted. [netlify.toml](netlify.toml) makes sure `sw.js` is never cached, so devices always check for a new one.
 

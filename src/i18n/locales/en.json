@@ -45,7 +45,8 @@
       "self": "A person can't be connected to themselves.",
       "duplicate": "These two are already connected.",
       "cycle": "That would make someone their own ancestor."
-    }
+    },
+    "needTwo": "Add at least two people to connect them."
   },
   "search": {
     "title": "Find a relative",
@@ -159,5 +160,12 @@
     "title": "Tree layout",
     "hint": "Drag people to rearrange them. The positions are saved on this device.",
     "reset": "Reset positions"
+  },
+  "tabs": {
+    "edit": "Edit",
+    "add": "Add",
+    "connect": "Connect",
+    "share": "Share",
+    "look": "Look"
   }
 }

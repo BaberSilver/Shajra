@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Answer } from './components/Answer'
-import { AppearancePanel } from './components/AppearancePanel'
 import { DataPanel } from './components/DataPanel'
 import { Drawer } from './components/Drawer'
 import { FamilyGraph } from './components/FamilyGraph'
@@ -15,6 +14,8 @@ import { useFamilyStore } from './store/useFamilyStore'
 import { useSelectionStore } from './store/useSelectionStore'
 import { useSettingsStore } from './store/useSettingsStore'
 
+type DrawerTabId = 'edit' | 'add' | 'connect' | 'share' | 'look'
+
 export default function App() {
   const { t } = useTranslation()
   const { load, people, loaded } = useFamilyStore()
@@ -24,6 +25,20 @@ export default function App() {
   const meExists = people.some((p) => p.id === meId)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const closeDrawer = useCallback(() => setDrawerOpen(false), [])
+  const [tab, setTab] = useState<DrawerTabId>('add')
+  // Edit only exists while someone is selected; fall back to Add when the selection clears.
+  const activeTab: DrawerTabId = tab === 'edit' && !selected ? 'add' : tab
+  const tabs: { id: DrawerTabId; label: string }[] = [
+    ...(selected ? [{ id: 'edit' as const, label: t('tabs.edit') }] : []),
+    { id: 'add', label: t('tabs.add') },
+    { id: 'connect', label: t('tabs.connect') },
+    { id: 'share', label: t('tabs.share') },
+    { id: 'look', label: t('tabs.look') },
+  ]
+  const openDrawer = (id: DrawerTabId) => {
+    setTab(id)
+    setDrawerOpen(true)
+  }
 
   useEffect(() => {
     void load()
@@ -49,27 +64,26 @@ export default function App() {
       <main className="stage">
         <FamilyGraph />
         <SearchPanel />
-        <Answer onEdit={() => setDrawerOpen(true)} />
+        <Answer onEdit={() => openDrawer('edit')} />
 
         {loaded && people.length === 0 && !drawerOpen && (
           <div className="empty">
             <p>{t('person.empty')}</p>
-            <button type="button" className="primary" onClick={() => setDrawerOpen(true)}>
+            <button type="button" className="primary" onClick={() => openDrawer('add')}>
               {t('person.emptyAction')}
             </button>
           </div>
         )}
 
         {loaded && people.length > 0 && !meExists && !drawerOpen && (
-          <IdentityPrompt onAddMe={() => setDrawerOpen(true)} />
+          <IdentityPrompt onAddMe={() => openDrawer('add')} />
         )}
 
-        <Drawer open={drawerOpen} onClose={closeDrawer}>
-          {selected && <PersonEditor key={selected.id} person={selected} />}
-          <PersonForm />
-          <RelationForm />
-          <DataPanel />
-          <AppearancePanel />
+        <Drawer open={drawerOpen} onClose={closeDrawer} tabs={tabs} active={activeTab} onTab={setTab}>
+          {activeTab === 'edit' && selected && <PersonEditor key={selected.id} person={selected} />}
+          {activeTab === 'add' && <PersonForm />}
+          {activeTab === 'connect' && <RelationForm />}
+          {activeTab === 'share' && <DataPanel />}
         </Drawer>
       </main>
     </div>
