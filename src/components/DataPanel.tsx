@@ -37,13 +37,13 @@ export function DataPanel() {
       <h2>{t('data.title')}</h2>
       <p className="note">{t('data.hint')}</p>
       <div className="row">
-        <button type="button" onClick={() => exportSnapshot({ version: 1, people, relations })}>
+        <button type="button" onClick={() => void exportSnapshot({ version: 1, people, relations })}>
           {t('data.export')}
         </button>
         <button type="button" onClick={() => fileInput.current?.click()}>
           {t('data.import')}
         </button>
-        <input ref={fileInput} type="file" accept="application/json" hidden onChange={onPick} />
+        <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={onPick} />
       </div>
       <p className="note" role="status">
         {message}

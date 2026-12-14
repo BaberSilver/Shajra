@@ -15,7 +15,7 @@
   --male: #c9d6e6;
   --female: #e7cfc6;
   --radius: 6px;
-  --serif: 'Newsreader', 'Noto Nastaliq Urdu', Georgia, serif;
+  --serif: 'Newsreader Variable', 'Noto Nastaliq Urdu', Georgia, serif;
   --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --stamp: 3px 3px 0 var(--ink);
   color-scheme: light;
@@ -43,7 +43,7 @@
 :root[data-theme='dark'][data-accent='rose'] { --accent: #e59ab9; }
 :root[data-theme='dark'][data-accent='amber'] { --accent: #e0b070; }
 
-:root[lang='ur'] { --serif: 'Noto Nastaliq Urdu', 'Newsreader', serif; }
+:root[lang='ur'] { --serif: 'Noto Nastaliq Urdu', 'Newsreader Variable', serif; }
 :root[lang='ur'] body { line-height: 2; }
 
 * { box-sizing: border-box; }
@@ -52,6 +52,8 @@ html, body, #root { height: 100%; }
 
 body {
   margin: 0;
+  overscroll-behavior: none; /* no pull-to-refresh or bounce over the tree */
+  -webkit-text-size-adjust: 100%;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--sans);
@@ -98,7 +100,8 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .app { height: 100dvh; display: flex; flex-direction: column; }
 .header {
   display: flex; justify-content: space-between; align-items: center; gap: 1rem;
-  padding: 0.5rem 1rem; border-bottom: 1.5px solid var(--ink); background: var(--surface);
+  padding: max(0.5rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 0.5rem max(1rem, env(safe-area-inset-left));
+  border-bottom: 1.5px solid var(--ink); background: var(--surface);
 }
 .brand { font-family: var(--serif); font-size: 1.6rem; font-weight: 600; line-height: 1.6; }
 .header-controls { display: flex; align-items: center; gap: 0.25rem; }
@@ -129,18 +132,19 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* The answer: the one big, memorable thing */
 .answer {
-  position: absolute; z-index: 10; bottom: 0.75rem; left: 0.75rem;
-  max-width: min(26rem, calc(100% - 1.5rem)); min-width: 15rem; padding: 1rem 3rem 1rem 1.25rem;
+  position: absolute; z-index: 10; bottom: max(0.75rem, env(safe-area-inset-bottom)); left: max(0.75rem, env(safe-area-inset-left));
+  max-width: min(26rem, calc(100% - 1.5rem)); min-width: 15rem; padding: 0.75rem 3rem 0.25rem 1.25rem;
   background: var(--surface); border: 1.5px solid var(--ink); border-radius: var(--radius);
   box-shadow: var(--stamp);
 }
-:root[dir='rtl'] .answer { padding: 1rem 1.25rem 1rem 3rem; }
+:root[dir='rtl'] .answer { padding: 0.75rem 1.25rem 0.25rem 3rem; }
 .answer-close { position: absolute; top: 0.25rem; inset-inline-end: 0.25rem; width: 44px; padding: 0; font-size: 1.5rem; }
 .answer-lead { color: var(--muted); }
-.answer-kin { font-family: var(--serif); font-size: clamp(2rem, 7vw, 3rem); font-weight: 600; line-height: 1.5; color: var(--path); }
-.answer-alt { font-family: var(--serif); font-size: 1.3rem; color: var(--muted); }
+.answer-kin { font-family: var(--serif); font-size: clamp(1.75rem, 7vw, 3rem); font-weight: 600; line-height: 1.4; color: var(--path); }
+.answer-alt { font-family: var(--serif); font-size: 1.3rem; line-height: 1.7; color: var(--muted); }
+.answer-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; }
 .answer-note { color: var(--ink); }
-.answer-edit { margin-top: 0.5rem; padding-inline: 0; color: var(--accent); text-decoration: underline; }
+.answer-edit { padding-inline: 0; color: var(--accent); text-decoration: underline; }
 
 .empty {
   position: absolute; z-index: 5; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1rem;
@@ -173,7 +177,8 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 /* Drawer / bottom sheet */
 .drawer {
   position: absolute; z-index: 20; top: 0; bottom: 0; inset-inline-end: 0; width: min(24rem, 100%);
-  overflow-y: auto; padding: 1rem; background: var(--surface);
+  overflow-y: auto; overscroll-behavior: contain; padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom));
+  background: var(--surface);
   border-inline-start: 1.5px solid var(--ink);
   transform: translateX(100%); visibility: hidden;
   transition: transform 0.25s ease, visibility 0s linear 0.25s;
@@ -221,9 +226,21 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .react-flow__controls-button svg { width: 16px; height: 16px; max-width: none; fill: currentColor; }
 .react-flow__controls-button:hover { background: var(--paper); }
 
+/* Fingers need bigger targets than mice */
+@media (pointer: coarse) {
+  .finder-me select, .review-same select { min-height: 44px; }
+  .review-list label.inline { min-height: 44px; align-items: center; }
+  .review-list input[type='checkbox'] { min-width: 24px; min-height: 24px; margin-top: 0; }
+  .react-flow__controls-button { width: 44px; height: 44px; }
+}
+
 @media (max-width: 800px) {
   .react-flow__controls { display: none; }
-  .answer { right: 0.75rem; max-width: none; }
+  .answer { right: max(0.75rem, env(safe-area-inset-right)); max-width: none; }
+  .header { gap: 0.5rem; }
+  .brand { font-size: 1.35rem; }
+  .header-controls { gap: 0; }
+  .finder { top: 0.5rem; inset-inline: 0.5rem; padding: 0.5rem; }
   .drawer {
     top: auto; width: 100%; max-height: 80%; inset-inline: 0;
     border-inline-start: 0; border-top: 1.5px solid var(--ink);

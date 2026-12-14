@@ -2,7 +2,8 @@
 // - Pages: network first, so a new version is picked up; cached copy when offline.
 // - Everything else (scripts, styles, fonts, icons): cached copy first, refreshed in the background.
 // Family data never passes through here - it lives in IndexedDB on the device.
-const CACHE = 'shajra-v1'
+// The build id is stamped in at build time, so every deploy gets a fresh cache and old ones are deleted.
+const CACHE = 'shajra-__BUILD_ID__'
 const SHELL = ['./', 'manifest.webmanifest', 'icon.svg']
 
 self.addEventListener('install', (event) => {

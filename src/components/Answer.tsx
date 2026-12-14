@@ -43,19 +43,19 @@ export function Answer({ onEdit }: { onEdit: () => void }) {
             {kin.key !== 'self' && ` ${t('search.isYour')}`}
           </p>
           <p className="answer-kin">{kinLabel(t, kin)}</p>
-          <p
-            className="answer-alt"
-            lang={other}
-            dir={other === 'ur' ? 'rtl' : 'ltr'}
-          >
-            {kinLabel(t, kin, other)}
-          </p>
         </>
       )}
 
-      <button type="button" className="quiet answer-edit" onClick={onEdit}>
-        {t('person.edit')}
-      </button>
+      <div className="answer-foot">
+        {kin && (
+          <p className="answer-alt" lang={other} dir={other === 'ur' ? 'rtl' : 'ltr'}>
+            {kinLabel(t, kin, other)}
+          </p>
+        )}
+        <button type="button" className="quiet answer-edit" onClick={onEdit}>
+          {t('person.edit')}
+        </button>
+      </div>
     </section>
   )
 }

@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   Background,
   Controls,
   ReactFlow,
+  useReactFlow,
   type Edge,
   type Node,
   type OnNodesChange,
@@ -21,6 +22,23 @@ import { PersonNode } from './PersonNode'
 const NODE_TYPES = { person: PersonNode }
 
 const pairKey = (a: string, b: string) => [a, b].sort().join('|')
+
+/** Zooms to the path from "me" to the selected person, clear of the search bar and answer card. */
+function FitToPath({ ids }: { ids: string[] }) {
+  const { fitView } = useReactFlow()
+  const key = ids.join(',')
+  useEffect(() => {
+    if (!key) return
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    void fitView({
+      nodes: key.split(',').map((id) => ({ id })),
+      padding: { top: '170px', bottom: '230px', left: '24px', right: '24px' },
+      maxZoom: 1.1,
+      duration: reduceMotion ? 0 : 400,
+    })
+  }, [key, fitView])
+  return null
+}
 
 export function FamilyGraph() {
   const { t } = useTranslation()
@@ -139,6 +157,7 @@ export function FamilyGraph() {
         proOptions={{ hideAttribution: true }}
       >
         <Background gap={28} size={1.5} />
+        <FitToPath ids={[...path.ids]} />
         <Controls position="bottom-right" showInteractive={false} />
       </ReactFlow>
     </section>

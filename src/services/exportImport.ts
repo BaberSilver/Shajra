@@ -3,8 +3,23 @@ import type { FamilySnapshot } from '../domain/types'
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024
 
-export function exportSnapshot(snapshot: FamilySnapshot): void {
-  const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' })
+/**
+ * Sends the tree to family. Phones open the share sheet (WhatsApp, email...);
+ * browsers without file sharing download the file instead.
+ */
+export async function exportSnapshot(snapshot: FamilySnapshot): Promise<void> {
+  const json = JSON.stringify(snapshot, null, 2)
+  const file = new File([json], 'shajra.json', { type: 'application/json' })
+  if (navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: 'Shajra' })
+    } catch (error) {
+      // Closing the share sheet is not an error.
+      if (!(error instanceof DOMException && error.name === 'AbortError')) throw error
+    }
+    return
+  }
+  const blob = new Blob([json], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
