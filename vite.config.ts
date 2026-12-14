@@ -28,7 +28,7 @@ function serviceWorkerBuildId(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
-  // Served from a sub-path on GitHub Pages (e.g. /Shajra/); the deploy workflow sets BASE_PATH.
+  // The site is served from the root (Netlify). Set BASE_PATH only to host under a sub-path, e.g. /app/.
   base: process.env.BASE_PATH ?? '/',
   plugins: [react(), serviceWorkerBuildId()],
 })

@@ -34,7 +34,7 @@ or Urdu (chacha, chachi, khala, mamu, nana, dada, ...).
 | i18n | i18next + react-i18next, with RTL support |
 | Theming | CSS variables switched by `data-theme` / `data-accent` |
 | Fonts | Newsreader and Noto Nastaliq Urdu, bundled with `@fontsource` (no external requests) |
-| Hosting | Static files; GitHub Pages workflow included |
+| Hosting | Static files; Netlify config included |
 
 ## Getting started
 
@@ -147,16 +147,19 @@ UI component ──► relationEngine (pure functions over store data)
 
 ## Putting it online
 
-The app is static files, so any static host works. The repo includes a GitHub Pages workflow, [.github/workflows/deploy.yml](.github/workflows/deploy.yml).
+The app is static files, so any static host works. It is set up for **Netlify**, which serves it from the root of its own address (for example `https://shajra.netlify.app`).
 
 **One-time setup**
-1. Push the repo to GitHub (GitHub Pages needs a public repo on the free plan).
-2. In the repo, open Settings, then Pages, and set Source to **GitHub Actions**.
-3. Push to `main`. The workflow runs lint and tests, builds, and publishes.
+1. Push the repo to GitHub.
+2. On [netlify.com](https://www.netlify.com), sign in with GitHub, choose **Add new site, Import an existing project**, and pick this repo.
+3. Netlify reads [netlify.toml](netlify.toml), so the build settings are already filled in (`npm run build`, publish `dist`).
+4. After the first deploy, open Site configuration, then **Change site name**, and enter `shajra`. The address becomes `https://shajra.netlify.app`, if the name is free.
 
-The site is then at `https://<user>.github.io/<repo>/`. The workflow sets the sub-path through the `BASE_PATH` environment variable. For a custom domain or another host (Netlify, Cloudflare Pages), build with `npm run build` and publish `dist/`; leave `BASE_PATH` unset when the site is at the root.
+**Updating the site.** Push to `main` and Netlify rebuilds and redeploys. Each build stamps the service worker with an id derived from the built files (it only changes when the app does), so installed copies pick up the new version the next time they are opened online and old caches are deleted. [netlify.toml](netlify.toml) makes sure `sw.js` is never cached, so devices always check for a new one.
 
-**Updating the site.** Push to `main` and it redeploys. Each build stamps the service worker with an id derived from the built files (it only changes when the app does), so installed copies pick up the new version the next time they are opened online and old caches are deleted.
+**Checks.** [.github/workflows/ci.yml](.github/workflows/ci.yml) runs lint, tests and a build on every push and pull request. It does not publish anything.
+
+**Other hosts.** Cloudflare Pages and Vercel work the same way: build with `npm run build` and publish `dist/`. To host under a sub-path (for example GitHub Pages project sites), build with `BASE_PATH=/name/`.
 
 **Where the data lives.** Each person's tree stays in their own browser (IndexedDB), under the site's address. Updating the site never touches it, and database changes ship as versioned migrations (`src/db/db.ts`). Two things to know:
 - Moving the site to a different address starts every visitor with an empty tree there, so ask people to export first.
