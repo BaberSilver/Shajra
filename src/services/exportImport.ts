@@ -1,4 +1,7 @@
+import { parseSnapshot } from '../domain/snapshot'
 import type { FamilySnapshot } from '../domain/types'
+
+const MAX_FILE_BYTES = 5 * 1024 * 1024
 
 export function exportSnapshot(snapshot: FamilySnapshot): void {
   const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' })
@@ -10,15 +13,8 @@ export function exportSnapshot(snapshot: FamilySnapshot): void {
   URL.revokeObjectURL(url)
 }
 
-/** Parses and validates a shared file. Throws on anything unexpected. */
+/** Reads a shared file. Throws if it is too large, not JSON, or not a Shajra file. */
 export async function readSnapshot(file: File): Promise<FamilySnapshot> {
-  const data: unknown = JSON.parse(await file.text())
-  if (!isSnapshot(data)) throw new Error('Invalid Shajra file')
-  return data
-}
-
-function isSnapshot(data: unknown): data is FamilySnapshot {
-  if (typeof data !== 'object' || data === null) return false
-  const d = data as Partial<FamilySnapshot>
-  return d.version === 1 && Array.isArray(d.people) && Array.isArray(d.relations)
+  if (file.size > MAX_FILE_BYTES) throw new Error('File too large')
+  return parseSnapshot(JSON.parse(await file.text()))
 }

@@ -8,8 +8,13 @@ export type Gender = 'male' | 'female'
 export interface Person {
   id: string
   name: string
+  /** The same name in the other script (Urdu or English); search matches both. */
+  nameAlt?: string
   gender: Gender
   createdAt: number
+  /** Position saved after the user moved the node by hand; absent = automatic layout. */
+  x?: number
+  y?: number
 }
 
 /**

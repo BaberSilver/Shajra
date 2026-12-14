@@ -8,10 +8,29 @@ export const familyRepository = {
     return { version: 1, people, relations }
   },
 
-  async addPerson(name: string, gender: Gender): Promise<Person> {
-    const person: Person = { id: crypto.randomUUID(), name: name.trim(), gender, createdAt: Date.now() }
+  async addPerson(name: string, gender: Gender, nameAlt?: string): Promise<Person> {
+    const alt = nameAlt?.trim()
+    const person: Person = {
+      id: crypto.randomUUID(),
+      name: name.trim(),
+      ...(alt && { nameAlt: alt }),
+      gender,
+      createdAt: Date.now(),
+    }
     await db.people.add(person)
     return person
+  },
+
+  async updatePerson(id: string, changes: Partial<Omit<Person, 'id' | 'createdAt'>>): Promise<void> {
+    await db.people.update(id, changes)
+  },
+
+  /** Saved positions are optional; clearing them returns to the automatic layout. */
+  async clearPositions(): Promise<void> {
+    await db.people.toCollection().modify((person) => {
+      delete person.x
+      delete person.y
+    })
   },
 
   async removePerson(id: string): Promise<void> {
@@ -32,7 +51,7 @@ export const familyRepository = {
     await db.relations.delete(id)
   },
 
-  /** Merge a shared snapshot: existing ids are kept, new ones are added. */
+  /** Store reviewed changes: new records are added, edited ones are replaced by id. */
   async merge(snapshot: FamilySnapshot): Promise<void> {
     await db.transaction('rw', db.people, db.relations, async () => {
       await db.people.bulkPut(snapshot.people)

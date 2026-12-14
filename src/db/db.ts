@@ -13,6 +13,12 @@ class ShajraDatabase extends Dexie {
       people: 'id, name',
       relations: 'id, from, to, type',
     })
+    // v2: people may carry `nameAlt` and a saved position (`x`, `y`). None of
+    // them is indexed, so the stores are unchanged and old records keep working.
+    this.version(2).stores({
+      people: 'id, name',
+      relations: 'id, from, to, type',
+    })
   }
 }
 
