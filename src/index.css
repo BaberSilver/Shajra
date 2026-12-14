@@ -46,6 +46,10 @@
 :root[lang='ur'] { --serif: 'Noto Nastaliq Urdu', 'Newsreader Variable', serif; }
 :root[lang='ur'] body { line-height: 2; }
 
+/* Box fills the user can pick per gender; --male / --female point at one of these (see App.tsx) */
+:root { --tint-blue: #c9d6e6; --tint-green: #cfe0cc; --tint-gold: #eadfb8; --tint-rose: #e7cfc6; --tint-lilac: #ddd3ea; }
+:root[data-theme='dark'] { --tint-blue: #26394f; --tint-green: #2c4430; --tint-gold: #4a4126; --tint-rose: #4a2e2a; --tint-lilac: #3b3350; }
+
 * { box-sizing: border-box; }
 
 html, body, #root { height: 100%; }
@@ -99,18 +103,25 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 /* App frame: slim bar on top, the tree fills the rest */
 .app { height: 100dvh; display: flex; flex-direction: column; }
 .header {
+  position: relative; z-index: 20;
   display: flex; justify-content: space-between; align-items: center; gap: 1rem;
   padding: max(0.5rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 0.5rem max(1rem, env(safe-area-inset-left));
   border-bottom: 1.5px solid var(--ink); background: var(--surface);
 }
 .brand { font-family: var(--serif); font-size: 1.6rem; font-weight: 600; line-height: 1.6; }
+.palette { position: relative; }
+.popover {
+  position: absolute; z-index: 30; top: calc(100% + 0.5rem); inset-inline-end: 0; width: min(18rem, 90vw);
+  padding: 0 1rem; background: var(--surface); border: 1.5px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+}
 .header-controls { display: flex; align-items: center; gap: 0.25rem; }
+.header-controls .primary { white-space: nowrap; }
 .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 .graph { position: absolute; inset: 0; }
 
 /* Search: one floating bar over the tree */
 .finder {
-  position: absolute; z-index: 10; top: 0.75rem; inset-inline: 0.75rem;
+  position: absolute; z-index: 10; bottom: max(0.75rem, env(safe-area-inset-bottom)); inset-inline: 0.75rem;
   margin-inline: auto; max-width: 34rem; padding: 0.75rem;
   background: var(--surface); border: 1.5px solid var(--ink); border-radius: var(--radius);
   box-shadow: var(--stamp);
@@ -121,18 +132,18 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .finder-row input { flex: 1; min-width: 0; font-family: var(--serif); font-size: 1.1rem; }
 .finder-voice { display: grid; place-items: center; width: 44px; padding: 0; }
 .finder-voice[aria-pressed='true'] { background: var(--path); border-color: var(--path); color: #fff; }
-.finder-status:not(:empty) { margin-top: 0.5rem; font-size: 0.875rem; color: var(--muted); }
-.finder-results { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.25rem; }
-.finder-results button {
-  width: 100%; display: flex; justify-content: space-between; gap: 1rem; text-align: start;
-  border-color: var(--line);
-}
+.finder-status:not(:empty) { margin-bottom: 0.5rem; font-size: 0.875rem; color: var(--muted); }
+/* Closest names as a row of chips above the box, the typed letters marked */
+.finder-results { list-style: none; margin: 0 0 0.5rem; padding: 0 0 0.25rem; display: flex; gap: 0.5rem; overflow-x: auto; }
+.finder-results li { flex: none; }
+.finder-results button { display: grid; justify-items: start; padding-block: 0.25rem; border-color: var(--line); font-family: var(--serif); }
+.finder-results mark { background: none; color: var(--path); font-weight: 700; text-decoration: underline; }
 .finder-results button[aria-pressed='true'] { border-color: var(--ink); background: var(--paper); }
-.finder-kin { color: var(--accent); font-family: var(--serif); font-weight: 600; }
+.finder-kin { color: var(--accent); font-size: 0.85rem; font-weight: 600; }
 
 /* The answer: the one big, memorable thing */
 .answer {
-  position: absolute; z-index: 10; bottom: max(0.75rem, env(safe-area-inset-bottom)); left: max(0.75rem, env(safe-area-inset-left));
+  position: absolute; z-index: 10; top: 0.75rem; left: max(0.75rem, env(safe-area-inset-left));
   max-width: min(26rem, calc(100% - 1.5rem)); min-width: 15rem; padding-block: 0.75rem 0.25rem; padding-inline: 1.25rem 3rem;
   background: var(--surface); border: 1.5px solid var(--ink); border-radius: var(--radius);
   box-shadow: var(--stamp);
@@ -191,13 +202,14 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .panel { padding: 1rem 0; border-top: 1px solid var(--line); }
 .panel:first-of-type { border-top: 0; }
 
-.swatches { display: flex; gap: 0.5rem; }
+.swatches { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
 .swatch { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 3px solid transparent; outline: 1.5px solid var(--line); outline-offset: -3px; }
 .swatch[aria-pressed='true'] { border-color: var(--ink); outline: 0; }
 .swatch-blue { background: #2f4a8a; }
 .swatch-green { background: #2f6b4f; }
 .swatch-rose { background: #8a2f55; }
 .swatch-amber { background: #8a5a1f; }
+.swatch-tint { background: var(--tint); outline-color: var(--ink); }
 
 /* React Flow: tree styling */
 .react-flow { --xy-background-color: var(--paper); --xy-background-pattern-dots-color-default: var(--line); }
@@ -242,7 +254,10 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   .header { gap: 0.5rem; }
   .brand { font-size: 1.35rem; }
   .header-controls { gap: 0; }
-  .finder { top: 0.5rem; inset-inline: 0.5rem; padding: 0.5rem; }
+  .header-controls .quiet { padding-inline: 0.4rem; min-width: 44px; }
+  .header-controls .primary { white-space: normal; padding-inline: 0.6rem; line-height: 1.25; }
+  .finder { bottom: max(0.5rem, env(safe-area-inset-bottom)); inset-inline: 0.5rem; padding: 0.5rem; }
+  .answer { top: 0.5rem; }
   .drawer {
     top: auto; width: 100%; max-height: 80%; inset-inline: 0;
     border-inline-start: 0; border-top: 1.5px solid var(--ink);

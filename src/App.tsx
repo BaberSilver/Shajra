@@ -14,12 +14,12 @@ import { useFamilyStore } from './store/useFamilyStore'
 import { useSelectionStore } from './store/useSelectionStore'
 import { useSettingsStore } from './store/useSettingsStore'
 
-type DrawerTabId = 'edit' | 'add' | 'connect' | 'share' | 'look'
+type DrawerTabId = 'edit' | 'add' | 'connect' | 'share'
 
 export default function App() {
   const { t } = useTranslation()
   const { load, people, loaded } = useFamilyStore()
-  const { theme, accent, meId, setMeId } = useSettingsStore()
+  const { theme, accent, maleTint, femaleTint, meId, setMeId } = useSettingsStore()
   const selectedId = useSelectionStore((s) => s.selectedId)
   const selected = people.find((p) => p.id === selectedId)
   const meExists = people.some((p) => p.id === meId)
@@ -33,7 +33,6 @@ export default function App() {
     { id: 'add', label: t('tabs.add') },
     { id: 'connect', label: t('tabs.connect') },
     { id: 'share', label: t('tabs.share') },
-    { id: 'look', label: t('tabs.look') },
   ]
   const openDrawer = (id: DrawerTabId) => {
     setTab(id)
@@ -57,6 +56,12 @@ export default function App() {
     const surface = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim()
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', surface)
   }, [theme, accent])
+
+  // Box colours per gender: point --male / --female at the chosen tint (which follows the theme).
+  useEffect(() => {
+    document.documentElement.style.setProperty('--male', `var(--tint-${maleTint})`)
+    document.documentElement.style.setProperty('--female', `var(--tint-${femaleTint})`)
+  }, [maleTint, femaleTint])
 
   return (
     <div className="app">

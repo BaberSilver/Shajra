@@ -9,7 +9,10 @@
     "accent": "Colour",
     "menu": "Add & share",
     "close": "Close",
-    "appearance": "Appearance"
+    "appearance": "Appearance",
+    "undo": "Undo last change",
+    "maleColour": "Male boxes",
+    "femaleColour": "Female boxes"
   },
   "person": {
     "add": "Add a person",
@@ -56,7 +59,8 @@
     "notConnected": "Not connected to you yet.",
     "isYour": "is your",
     "voice": "Speak a name",
-    "listening": "Listening…"
+    "listening": "Listening…",
+    "typed": "Typed “{{query}}” · {{count}} found"
   },
   "data": {
     "title": "Share & backup",
@@ -64,7 +68,12 @@
     "import": "Import file",
     "imported": "Added {{count}} items.",
     "importFailed": "That file is not a Shajra file, or it is damaged.",
-    "hint": "Send your file to family. When they send it back with their changes, you choose which to keep."
+    "hint": "Send your file to family. When they send it back with their changes, you choose which to keep.",
+    "resetTitle": "Remove the tree",
+    "resetHint": "Deletes every person and link on this device. You can undo it right after.",
+    "reset": "Remove everything",
+    "resetYes": "Yes, remove everything",
+    "resetDone": "The tree was removed. Use Undo to bring it back."
   },
   "graph": {
     "title": "Family tree"
@@ -165,7 +174,13 @@
     "edit": "Edit",
     "add": "Add",
     "connect": "Connect",
-    "share": "Share",
-    "look": "Look"
+    "share": "Share"
+  },
+  "tints": {
+    "blue": "Blue",
+    "green": "Green",
+    "gold": "Gold",
+    "rose": "Rose",
+    "lilac": "Lilac"
   }
 }

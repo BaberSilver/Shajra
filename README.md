@@ -15,12 +15,15 @@ or Urdu (chacha, chachi, khala, mamu, nana, dada, ...).
 - **Safe imports**: files are validated, unknown fields are dropped, and links to missing people are removed. Links that would make someone their own ancestor are refused.
 - **Names in both scripts**: give a person an Urdu and an English spelling. The app shows the one that matches the interface language, and search finds either.
 - **Move people**: drag nodes to arrange the tree. Positions are saved on this device, and "Reset positions" returns to the automatic layout.
-- **Edit and delete**: tap a person, then "Edit person". The drawer is split into tabs (Edit, Add, Connect, Share, Look) so each task has its own page.
+- **Edit and delete**: tap a person, then "Edit person". The drawer is split into tabs (Edit, Add, Connect, Share) so each task has its own page.
 - **Who are you?**: if a tree has people but none is you (for example after an import), the app asks you to pick yourself instead of adding a duplicate.
 - **Made for phones**: touch-sized controls, safe-area padding for notches, a bottom-sheet drawer, and a share sheet for sending your file (WhatsApp, email) where the browser supports it. When you pick someone, the tree zooms to the path between you and them.
 - **Installable and offline**: a web manifest and a small service worker let the app be installed and opened without a connection after the first visit.
+- **Search bar at the bottom**: the letters you type are echoed, and the closest names appear as chips with the matching letters marked, each with its relation to you.
+- **Undo and remove**: the ↶ button in the header undoes the last add, edit, delete, link or import (30 steps; dragging is not counted). "Remove everything" in the Share tab clears the tree, and Undo brings it back.
+- **Box colours**: pick a fill colour for male and female boxes in the palette popover.
 - **Voice search**: speak a name, in browsers that support the Web Speech API.
-- **Customizable UI**: a paper-and-ink look in light and dark themes, with four accent colors. Add, connect, share and appearance controls live in a drawer (a bottom sheet on phones).
+- **Customizable UI**: a paper-and-ink look in light and dark themes, with four accent colors. Add, connect and share live in a drawer (a bottom sheet on phones); accent colors and reset positions are in a palette popover in the header.
 
 ## Tech stack
 
@@ -175,7 +178,7 @@ The app is static files, so any static host works. It is set up for **Netlify**,
 2. Add a `this.version(2)` block in `src/db/db.ts`. Add `.upgrade()` only if existing records need migrating.
 3. Add the input to `PersonForm` and show it in `FamilyGraph`.
 
-**Change the look.** Edit the tokens at the top of `src/index.css`. Add a new accent with a `:root[data-accent='...']` rule, then list it in `Header.tsx`.
+**Change the look.** Edit the tokens at the top of `src/index.css`. Add a new accent with a `:root[data-accent='...']` rule, then list it in `AppearancePanel.tsx`.
 
 ## Privacy
 
