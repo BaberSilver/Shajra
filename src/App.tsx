@@ -39,7 +39,8 @@ export default function App() {
     document.documentElement.dataset.theme = theme
     document.documentElement.dataset.accent = accent
     // Colours the phone's status bar / installed-app title bar.
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#1c232a' : '#f8f4ea')
+    const surface = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim()
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', surface)
   }, [theme, accent])
 
   return (

@@ -156,7 +156,7 @@ The app is static files, so any static host works. The repo includes a GitHub Pa
 
 The site is then at `https://<user>.github.io/<repo>/`. The workflow sets the sub-path through the `BASE_PATH` environment variable. For a custom domain or another host (Netlify, Cloudflare Pages), build with `npm run build` and publish `dist/`; leave `BASE_PATH` unset when the site is at the root.
 
-**Updating the site.** Push to `main` and it redeploys. Each build stamps the service worker with a new id, so installed copies pick up the new version the next time they are opened online and old caches are deleted.
+**Updating the site.** Push to `main` and it redeploys. Each build stamps the service worker with an id derived from the built files (it only changes when the app does), so installed copies pick up the new version the next time they are opened online and old caches are deleted.
 
 **Where the data lives.** Each person's tree stays in their own browser (IndexedDB), under the site's address. Updating the site never touches it, and database changes ship as versioned migrations (`src/db/db.ts`). Two things to know:
 - Moving the site to a different address starts every visitor with an empty tree there, so ask people to export first.

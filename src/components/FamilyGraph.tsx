@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import {
   Background,
   Controls,
@@ -23,20 +23,35 @@ const NODE_TYPES = { person: PersonNode }
 
 const pairKey = (a: string, b: string) => [a, b].sort().join('|')
 
-/** Zooms to the path from "me" to the selected person, clear of the search bar and answer card. */
-function FitToPath({ ids }: { ids: string[] }) {
+/** Space to keep clear of the search bar (top) and answer card (bottom), measured from the page. */
+function overlayPadding() {
+  const gap = 16
+  const graph = document.querySelector('.graph')?.getBoundingClientRect()
+  const finder = document.querySelector('.finder')?.getBoundingClientRect()
+  const answer = document.querySelector('.answer')?.getBoundingClientRect()
+  const top = graph && finder ? finder.bottom - graph.top + gap : gap
+  const bottom = graph && answer ? graph.bottom - answer.top + gap : gap
+  const px = (n: number): `${number}px` => `${Math.round(n)}px`
+  return { top: px(top), bottom: px(bottom), left: px(gap), right: px(gap) }
+}
+
+/** Zooms to the path from "me" to whoever is selected, clear of the search bar and answer card. */
+function FitToPath({ order, selectedId }: { order: string[]; selectedId: string | null }) {
   const { fitView } = useReactFlow()
-  const key = ids.join(',')
-  useEffect(() => {
-    if (!key) return
+  // Reads the latest path without re-running the effect when it changes (for example after a drag).
+  const fit = useEffectEvent(() => {
+    if (order.length === 0) return
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     void fitView({
-      nodes: key.split(',').map((id) => ({ id })),
-      padding: { top: '170px', bottom: '230px', left: '24px', right: '24px' },
+      nodes: order.map((id) => ({ id })),
+      padding: overlayPadding(),
       maxZoom: 1.1,
       duration: reduceMotion ? 0 : 400,
     })
-  }, [key, fitView])
+  })
+  useEffect(() => {
+    if (selectedId) fit()
+  }, [selectedId])
   return null
 }
 
@@ -53,17 +68,20 @@ export function FamilyGraph() {
   const path = useMemo(() => {
     const ids = new Set<string>()
     const links = new Set<string>()
-    if (!meId || !selectedId || meId === selectedId) return { ids, links }
+    const order: string[] = []
+    if (!meId || !selectedId || meId === selectedId) return { ids, links, order }
     const hops = findPath(meId, selectedId, people, relations)
-    if (!hops) return { ids, links }
+    if (!hops) return { ids, links, order }
     let previous = meId
     ids.add(meId)
+    order.push(meId)
     for (const hop of hops) {
       ids.add(hop.person.id)
+      order.push(hop.person.id)
       links.add(pairKey(previous, hop.person.id))
       previous = hop.person.id
     }
-    return { ids, links }
+    return { ids, links, order }
   }, [meId, selectedId, people, relations])
 
   /** Automatic layout, overridden by any position the user saved by dragging. */
@@ -157,7 +175,7 @@ export function FamilyGraph() {
         proOptions={{ hideAttribution: true }}
       >
         <Background gap={28} size={1.5} />
-        <FitToPath ids={[...path.ids]} />
+        <FitToPath order={path.order} selectedId={selectedId} />
         <Controls position="bottom-right" showInteractive={false} />
       </ReactFlow>
     </section>

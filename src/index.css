@@ -133,11 +133,10 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 /* The answer: the one big, memorable thing */
 .answer {
   position: absolute; z-index: 10; bottom: max(0.75rem, env(safe-area-inset-bottom)); left: max(0.75rem, env(safe-area-inset-left));
-  max-width: min(26rem, calc(100% - 1.5rem)); min-width: 15rem; padding: 0.75rem 3rem 0.25rem 1.25rem;
+  max-width: min(26rem, calc(100% - 1.5rem)); min-width: 15rem; padding-block: 0.75rem 0.25rem; padding-inline: 1.25rem 3rem;
   background: var(--surface); border: 1.5px solid var(--ink); border-radius: var(--radius);
   box-shadow: var(--stamp);
 }
-:root[dir='rtl'] .answer { padding: 0.75rem 1.25rem 0.25rem 3rem; }
 .answer-close { position: absolute; top: 0.25rem; inset-inline-end: 0.25rem; width: 44px; padding: 0; font-size: 1.5rem; }
 .answer-lead { color: var(--muted); }
 .answer-kin { font-family: var(--serif); font-size: clamp(1.75rem, 7vw, 3rem); font-weight: 600; line-height: 1.4; color: var(--path); }

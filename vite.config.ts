@@ -1,9 +1,14 @@
+import { createHash } from 'node:crypto'
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin, type ResolvedConfig } from 'vite'
 
-/** Stamps the service worker with a build id so each deploy gets its own cache. */
+/**
+ * Stamps the service worker with a build id so each deploy gets its own cache.
+ * The id is a hash of the built index.html, which names every hashed asset, so
+ * it only changes when the app does.
+ */
 function serviceWorkerBuildId(): Plugin {
   let config: ResolvedConfig
   return {
@@ -13,9 +18,10 @@ function serviceWorkerBuildId(): Plugin {
       config = resolved
     },
     async closeBundle() {
-      const file = resolve(config.root, config.build.outDir, 'sw.js')
-      const source = await readFile(file, 'utf8')
-      await writeFile(file, source.replaceAll('__BUILD_ID__', Date.now().toString(36)))
+      const outDir = resolve(config.root, config.build.outDir)
+      const buildId = createHash('sha1').update(await readFile(resolve(outDir, 'index.html'))).digest('hex').slice(0, 10)
+      const file = resolve(outDir, 'sw.js')
+      await writeFile(file, (await readFile(file, 'utf8')).replaceAll('__BUILD_ID__', buildId))
     },
   }
 }

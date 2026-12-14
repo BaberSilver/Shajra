@@ -13,11 +13,11 @@ export async function exportSnapshot(snapshot: FamilySnapshot): Promise<void> {
   if (navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: 'Shajra' })
+      return
     } catch (error) {
-      // Closing the share sheet is not an error.
-      if (!(error instanceof DOMException && error.name === 'AbortError')) throw error
+      // Closing the share sheet is the user's choice; any other failure falls back to a download.
+      if (error instanceof DOMException && error.name === 'AbortError') return
     }
-    return
   }
   const blob = new Blob([json], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
