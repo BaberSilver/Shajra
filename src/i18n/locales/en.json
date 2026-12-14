@@ -153,7 +153,15 @@
     "elderSister": "Elder sister",
     "youngerSister": "Younger sister",
     "fathersElderBrother": "Father's elder brother (Taya)",
-    "fathersYoungerBrother": "Father's younger brother (Chacha)"
+    "fathersYoungerBrother": "Father's younger brother (Chacha)",
+    "fathersBrothersSon": "Cousin (paternal uncle's son)",
+    "fathersBrothersDaughter": "Cousin (paternal uncle's daughter)",
+    "fathersSistersSon": "Cousin (paternal aunt's son)",
+    "fathersSistersDaughter": "Cousin (paternal aunt's daughter)",
+    "mothersBrothersSon": "Cousin (maternal uncle's son)",
+    "mothersBrothersDaughter": "Cousin (maternal uncle's daughter)",
+    "mothersSistersSon": "Cousin (maternal aunt's son)",
+    "mothersSistersDaughter": "Cousin (maternal aunt's daughter)"
   },
   "answer": {
     "clear": "Clear selection"

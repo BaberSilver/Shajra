@@ -96,7 +96,17 @@ const RULES: Record<string, (c: RuleContext) => KinKey> = {
     if (isMale(uncleOrAunt)) return paternal ? 'fathersBrothersWife' : 'mothersBrothersWife'
     return paternal ? 'fathersSistersHusband' : 'mothersSistersHusband'
   },
-  PPCC: ({ target }) => pick(target, 'cousinMale', 'cousinFemale'),
+  // First cousins are named by the parent they come through: chacha zaad, phupho zaad, mamu zaad, khala zaad.
+  PPCC: ({ via, target }) => {
+    const sides: Record<string, [KinKey, KinKey]> = {
+      'male-male': ['fathersBrothersSon', 'fathersBrothersDaughter'],
+      'male-female': ['fathersSistersSon', 'fathersSistersDaughter'],
+      'female-male': ['mothersBrothersSon', 'mothersBrothersDaughter'],
+      'female-female': ['mothersSistersSon', 'mothersSistersDaughter'],
+    }
+    const [son, daughter] = sides[`${via[0].gender}-${via[2].gender}`]
+    return pick(target, son, daughter)
+  },
 
   PCC: ({ via, target }) =>
     isMale(via[1])

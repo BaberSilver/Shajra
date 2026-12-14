@@ -90,7 +90,7 @@ Everything else is **derived**. To work out what B is to A:
 
 **Everyday naming.** Relatives are named by generation, not by how the family branches, the way people actually speak:
 
-- Cousins of any degree are just "Cousin".
+- First cousins are named by the side they come through: Chacha zaad (father's brother's child), Phupho zaad (father's sister's), Mamu zaad (mother's brother's), Khala zaad (mother's sister's), each as bhai or behen. Cousins further out are just "Cousin".
 - Your father's cousin is a Chacha (or Phupho), your mother's cousin a Mamu (or Khala).
 - Your grandfather's brother is a Dada (Nana on your mother's side), and your great-grandfather's brother is a great-grandfather.
 - A cousin's child is a Bhateeja / Bhanja, and a brother's grandchild is a Pota / Nawasa.
@@ -200,6 +200,5 @@ yourself.
 - Names are not transliterated automatically; you type the second spelling yourself.
 - Deleting a person in a returned file does not delete them from yours; reviews only propose additions and edits.
 - Fonts are bundled with the app. The Urdu font is split into pieces that load when first needed, so a device that has never shown Urdu while online may fall back to a system font offline.
-- Cousins are not yet split into the specific Urdu terms.
 - Importing merges by ID and does not detect duplicate people with different IDs.
 - Voice input depends on browser support. Chrome and Edge work, Firefox does not.

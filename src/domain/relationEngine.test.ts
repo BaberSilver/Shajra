@@ -118,8 +118,8 @@ describe('describeRelation', () => {
     ['sistersSon', 'sistersSon'],
     ['niece', 'sistersDaughter'],
     // cousins
-    ['chachaSon', 'cousinMale'],
-    ['mamuDaughter', 'cousinFemale'],
+    ['chachaSon', 'fathersBrothersSon'],
+    ['mamuDaughter', 'mothersBrothersDaughter'],
     // in-laws
     ['fatherInLaw', 'fatherInLaw'],
     ['motherInLaw', 'motherInLaw'],
@@ -329,5 +329,25 @@ describe('older and younger', () => {
 
   it('follows chains: A older than B older than me means A is older than me', () => {
     expect(kin('bro', [link('elder', 'bro', 'sis'), link('elder', 'sis', 'me')])).toBe('elderBrother')
+  })
+})
+
+describe('first cousins by side', () => {
+  const g = (id: string, gender: Gender): Person => ({ id, name: id, gender, createdAt: 0 })
+  const rel = (from: string, to: string): Relation => ({ id: `${from}-${to}`, type: 'parent', from, to })
+  // grandparent -> [parent, uncleOrAunt]; parent -> me; uncleOrAunt -> cousin
+  const cousin = (parent: Gender, uncle: Gender, cousinGender: Gender) =>
+    describeKin(
+      'me',
+      'c',
+      [g('gp', 'male'), g('p', parent), g('u', uncle), g('me', 'male'), g('c', cousinGender)],
+      [rel('gp', 'p'), rel('gp', 'u'), rel('p', 'me'), rel('u', 'c')],
+    )?.key
+
+  it('names each of the four sides, for sons and daughters', () => {
+    expect(cousin('male', 'male', 'male')).toBe('fathersBrothersSon')
+    expect(cousin('male', 'female', 'female')).toBe('fathersSistersDaughter')
+    expect(cousin('female', 'male', 'female')).toBe('mothersBrothersDaughter')
+    expect(cousin('female', 'female', 'male')).toBe('mothersSistersSon')
   })
 })
