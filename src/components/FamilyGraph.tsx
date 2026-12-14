@@ -23,14 +23,14 @@ const NODE_TYPES = { person: PersonNode }
 
 const pairKey = (a: string, b: string) => [a, b].sort().join('|')
 
-/** Space to keep clear of the search bar (top) and answer card (bottom), measured from the page. */
+/** Space to keep clear of the answer card (top) and search bar (bottom), measured from the page. */
 function overlayPadding() {
   const gap = 16
   const graph = document.querySelector('.graph')?.getBoundingClientRect()
   const finder = document.querySelector('.finder')?.getBoundingClientRect()
   const answer = document.querySelector('.answer')?.getBoundingClientRect()
-  const top = graph && finder ? finder.bottom - graph.top + gap : gap
-  const bottom = graph && answer ? graph.bottom - answer.top + gap : gap
+  const top = graph && answer ? answer.bottom - graph.top + gap : gap
+  const bottom = graph && finder ? graph.bottom - finder.top + gap : gap
   const px = (n: number): `${number}px` => `${Math.round(n)}px`
   return { top: px(top), bottom: px(bottom), left: px(gap), right: px(gap) }
 }
