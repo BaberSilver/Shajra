@@ -11,7 +11,13 @@ or Urdu (chacha, chachi, khala, mamu, nana, dada, ...).
 - **Family graph**: an interactive tree you can pan and zoom. Couples sit side by side and children hang under their parents. Search for someone, or tap a person, and the path from you to them is drawn in red with the answer in both languages.
 - **English and Urdu**: Urdu is right-to-left and uses the real kinship terms, not just "aunt" and "uncle".
 - **Private by design**: data is stored on your device in IndexedDB. Nothing is uploaded.
-- **Share**: export your tree to a JSON file. Others can import it and their entries are merged into theirs.
+- **Share and review**: export your tree to a JSON file and send it to family. They can edit it (rename, add people and links) and send it back. When you import a file you see every proposed change and accept or reject each one. A new person can be marked "same person as" someone already in your tree, so a shared tree that includes you attaches to your own entry. Imports only add or edit, never delete.
+- **Safe imports**: files are validated, unknown fields are dropped, and links to missing people are removed. Links that would make someone their own ancestor are refused.
+- **Names in both scripts**: give a person an Urdu and an English spelling. The app shows the one that matches the interface language, and search finds either.
+- **Move people**: drag nodes to arrange the tree. Positions are saved on this device, and "Reset positions" returns to the automatic layout.
+- **Edit and delete**: tap a person, then "Edit person".
+- **Who are you?**: if a tree has people but none is you (for example after an import), the app asks you to pick yourself instead of adding a duplicate.
+- **Installable and offline**: a web manifest and a small service worker let the app be installed and opened without a connection after the first visit.
 - **Voice search**: speak a name, in browsers that support the Web Speech API.
 - **Customizable UI**: a paper-and-ink look in light and dark themes, with four accent colors. Add, connect, share and appearance controls live in a drawer (a bottom sheet on phones).
 
@@ -19,7 +25,7 @@ or Urdu (chacha, chachi, khala, mamu, nana, dada, ...).
 
 | Concern | Choice |
 | --- | --- |
-| App type | Local-first web app (PWA-ready) |
+| App type | Local-first installable web app (PWA) |
 | UI | React 19 + TypeScript + Vite |
 | State | Zustand |
 | Storage | Dexie (IndexedDB) |
@@ -36,7 +42,7 @@ npm install
 npm run dev       # start the dev server
 npm run build     # type-check and build for production
 npm test          # run the unit tests (Vitest)
-npm run lint
+npm run lint      # ESLint
 ```
 
 ## How relations work
@@ -79,6 +85,9 @@ src/
 ├── domain/          Pure logic, no React or storage
 │   ├── types.ts           Person, Relation, KinKey
 │   ├── relationEngine.ts  Path finding and the rule table
+│   ├── relationRules.ts   Is a new link valid? (no self, duplicate or ancestor cycle)
+│   ├── snapshot.ts        Validate shared files, diff them against yours, apply accepted changes
+│   ├── names.ts           Pick the spelling for the language; match either spelling
 │   └── layout.ts          Generation rows; couples adjacent, children under parents
 ├── db/              Persistence
 │   ├── db.ts              Dexie schema (versioned)
@@ -90,12 +99,16 @@ src/
 ├── services/
 │   └── exportImport.ts      Share and backup as JSON
 ├── hooks/
+│   ├── useDisplayName.ts    Name spelled for the current language
 │   └── useVoiceInput.ts     Web Speech API wrapper
 ├── i18n/
 │   ├── index.ts             Setup, and keeps <html lang dir> in sync
 │   └── locales/en.json, ur.json
-└── components/      UI: Header, SearchPanel, Answer, FamilyGraph, PersonNode,
-                     Drawer (PersonForm, RelationForm, DataPanel, AppearancePanel)
+├── components/      UI: Header, SearchPanel, Answer, FamilyGraph, PersonNode,
+│                    IdentityPrompt, Drawer (PersonEditor, PersonForm, RelationForm,
+│                    DataPanel + ImportReview, AppearancePanel)
+└── main.tsx         Registers the service worker (production only)
+public/              manifest.webmanifest, sw.js, icons
 ```
 
 Data flows in one direction:
@@ -109,6 +122,8 @@ UI component ──► relationEngine (pure functions over store data)
 
 ### Design decisions
 
+- **Imports are reviewed, not merged blindly.** `snapshot.ts` turns a file into a list of changes the user accepts or rejects. It is pure, so it is unit tested.
+- **No extra PWA dependency.** The service worker is about 40 lines in `public/sw.js`: pages are network first, everything else cached first.
 - **Domain logic is pure and separate from React.** The relation engine takes people and relations in and returns a key out. That makes it easy to unit test.
 - **Storage hides behind a repository.** Moving to another database, or syncing later, means changing one file.
 - **Store only base edges.** Storing "uncle" directly would let the data contradict itself. Deriving it from `parent` and `spouse` edges keeps the data consistent.
@@ -142,7 +157,9 @@ yourself.
 
 - Relatives further out than the rules above (for example a cousin's child) show as "Relative".
 - Half-siblings are detected only when both people have a recorded parent the other lacks; otherwise they show as full siblings.
-- Nodes can be dragged but snap back; positions are not saved yet.
+- Names are not transliterated automatically; you type the second spelling yourself.
+- Deleting a person in a returned file does not delete them from yours; reviews only propose additions and edits.
+- Fonts load from Google Fonts. They are cached after the first visit, but the very first visit needs a connection to get them.
 - Cousins are not yet split into the specific Urdu terms.
 - Importing merges by ID and does not detect duplicate people with different IDs.
 - Voice input depends on browser support. Chrome and Edge work, Firefox does not.
