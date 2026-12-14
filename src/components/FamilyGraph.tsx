@@ -40,7 +40,7 @@ export function FamilyGraph() {
       <ReactFlow
         nodes={nodes}
         edges={edges}
-        colorMode={theme}
+        className={theme}
         fitView
         nodesConnectable={false}
         proOptions={{ hideAttribution: true }}

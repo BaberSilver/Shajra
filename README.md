@@ -1,21 +1,140 @@
 # Shajra (شجرہ)
 
-A private, local-first family registry. Add people, connect them, and search any
-name to see how you are related - in English or Urdu (chacha, khala, mamu, ...).
+A private, local-first family registry. Add the people in your family, connect
+them, then search any name to see how that person is related to you, in English
+or Urdu (chacha, chachi, khala, mamu, nana, dada, ...).
 
-- Data stays on your device (IndexedDB). Nothing is uploaded.
-- Share a family tree by exporting/importing a JSON file.
-- English and Urdu (right-to-left), light/dark theme, accent colours.
-- Voice search (browsers with the Web Speech API).
+## Features
 
-## Develop
+- **Family registry**: add people, then connect them as parent or spouse. The tree can grow as far as you like.
+- **Relation search**: search a name to see what they are to you. For example, "Ahmed is your *Mamu*".
+- **Family graph**: an interactive node diagram you can pan, zoom and drag.
+- **English and Urdu**: Urdu is right-to-left and uses the real kinship terms, not just "aunt" and "uncle".
+- **Private by design**: data is stored on your device in IndexedDB. Nothing is uploaded.
+- **Share**: export your tree to a JSON file. Others can import it and their entries are merged into theirs.
+- **Voice search**: speak a name, in browsers that support the Web Speech API.
+- **Customizable UI**: light and dark themes and four accent colors.
+
+## Tech stack
+
+| Concern | Choice |
+| --- | --- |
+| App type | Local-first web app (PWA-ready) |
+| UI | React 19 + TypeScript + Vite |
+| State | Zustand |
+| Storage | Dexie (IndexedDB) |
+| Graph | React Flow (`@xyflow/react`) |
+| i18n | i18next + react-i18next, with RTL support |
+| Theming | CSS variables switched by `data-theme` / `data-accent` |
+
+## Getting started
+
+Requires Node 20.19 or newer.
 
 ```bash
 npm install
-npm run dev
-npm run build
+npm run dev       # start the dev server
+npm run build     # type-check and build for production
+npm test         # run the unit tests (Vitest)
+npm run lint
 ```
 
-## Structure
+## How relations work
 
-See `.CLAUDE.md` for the architecture notes.
+Only two kinds of edge are ever stored:
+
+- `parent`: `from` is the parent of `to`
+- `spouse`: `from` and `to` are married
+
+Everything else is **derived**. To work out what B is to A:
+
+1. Find the shortest path from A to B over the stored edges (breadth-first search).
+2. Describe the path as steps: `P` (up to a parent), `C` (down to a child), `S` (across to a spouse).
+3. Look up the step signature in a rule table, using the gender of the people along the way.
+
+| Path | Meaning | English | Urdu |
+| --- | --- | --- | --- |
+| `P` | parent | Father / Mother | Abbu / Ammi |
+| `PC` | parent's child | Brother / Sister | Bhai / Behen |
+| `PP` (via father) | father's parent | Paternal grandfather | Dada / Dadi |
+| `PP` (via mother) | mother's parent | Maternal grandfather | Nana / Nani |
+| `PPC` (via father) | father's sibling | Paternal uncle / aunt | Chacha / Phupho |
+| `PPC` (via mother) | mother's sibling | Maternal uncle / aunt | Mamu / Khala |
+| `PPCS` | uncle or aunt's spouse | Aunt / uncle by marriage | Chachi, Mumani, Phupha, Khalu |
+| `PCC` | sibling's child | Nephew / niece | Bhateeja, Bhanja, ... |
+| `SP` | spouse's parent | Father / mother-in-law | Sasur / Saas |
+
+The engine returns a language-neutral key (such as `mothersBrother`). The i18n
+layer turns that key into text, so the engine never knows about languages.
+
+## Architecture
+
+```
+src/
+├── domain/          Pure logic, no React or storage
+│   ├── types.ts           Person, Relation, KinKey
+│   ├── relationEngine.ts  Path finding and the rule table
+│   └── layout.ts          Generation-based graph layout
+├── db/              Persistence
+│   ├── db.ts              Dexie schema (versioned)
+│   └── familyRepository.ts  The only code that touches storage
+├── store/           Zustand state
+│   ├── useFamilyStore.ts    People and relations
+│   └── useSettingsStore.ts  Language, theme, accent, "me" (localStorage)
+├── services/
+│   └── exportImport.ts      Share and backup as JSON
+├── hooks/
+│   └── useVoiceInput.ts     Web Speech API wrapper
+├── i18n/
+│   ├── index.ts             Setup, and keeps <html lang dir> in sync
+│   └── locales/en.json, ur.json
+└── components/      UI: Header, PersonForm, RelationForm,
+                     SearchPanel, FamilyGraph, DataPanel
+```
+
+Data flows in one direction:
+
+```
+UI component ──► Zustand store ──► familyRepository ──► IndexedDB
+      ▲                │
+      └── re-render ◄──┘
+UI component ──► relationEngine (pure functions over store data)
+```
+
+### Design decisions
+
+- **Domain logic is pure and separate from React.** The relation engine takes people and relations in and returns a key out. That makes it easy to unit test.
+- **Storage hides behind a repository.** Moving to another database, or syncing later, means changing one file.
+- **Store only base edges.** Storing "uncle" directly would let the data contradict itself. Deriving it from `parent` and `spouse` edges keeps the data consistent.
+- **Translations are plain data.** Adding a language means adding one JSON file. No code changes.
+- **Theming uses CSS variables.** Colors are tokens on `:root`, so a new theme is a new set of values.
+
+## Extending the app
+
+**Add a language.** Create `src/i18n/locales/<code>.json` with the same keys as `en.json`. Register it in `src/i18n/index.ts` and add it to the `Language` type and the header dropdown. If it is right-to-left, add it to `RTL_LANGUAGES`.
+
+**Add a new kind of relation** (for example, a spouse's sibling).
+1. Add a key to `KIN_KEYS` in `src/domain/types.ts`.
+2. Add a rule for its step signature in `RULES` in `src/domain/relationEngine.ts`.
+3. Add its label to each locale file under `kin`.
+
+**Add a field such as photos.**
+1. Add an optional field to `Person` in `src/domain/types.ts` (for example `photo?: Blob`).
+2. Add a `this.version(2)` block in `src/db/db.ts`. Add `.upgrade()` only if existing records need migrating.
+3. Add the input to `PersonForm` and show it in `FamilyGraph`.
+
+**Change the look.** Edit the tokens at the top of `src/index.css`. Add a new accent with a `:root[data-accent='...']` rule, then list it in `Header.tsx`.
+
+## Privacy
+
+Everything is stored in your browser's IndexedDB and localStorage. The app makes
+no network requests for your data. The only external request is Google Fonts,
+used for the Urdu typeface. Sharing is manual: you send the exported file
+yourself.
+
+## Known limitations
+
+- Half-siblings, step-parents and a spouse's siblings are not covered by the rules yet and show as "Relative".
+- Cousins are not yet split into the specific Urdu terms.
+- Importing merges by ID and does not detect duplicate people with different IDs.
+- Voice input depends on browser support. Chrome and Edge work, Firefox does not.

@@ -46,7 +46,7 @@ const RULES: Record<string, (c: RuleContext) => KinKey> = {
     isMale(via[0])
       ? pick(target, 'fathersBrother', 'fathersSister')
       : pick(target, 'mothersBrother', 'mothersSister'),
-  PPCS: ({ via, target }) => {
+  PPCS: ({ via }) => {
     const paternal = isMale(via[0])
     const uncleOrAunt = via[2]
     if (isMale(uncleOrAunt)) return paternal ? 'fathersBrothersWife' : 'mothersBrothersWife'
