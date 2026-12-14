@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { describeKin, describeRelation, findPath } from './relationEngine'
+import { describeAllKin, describeKin, describeRelation, findPath } from './relationEngine'
 import type { Gender, KinKey, Person, Relation } from './types'
 
 /** Small fluent builder so each test reads like a family tree. */
@@ -349,5 +349,35 @@ describe('first cousins by side', () => {
     expect(cousin('male', 'female', 'female')).toBe('fathersSistersDaughter')
     expect(cousin('female', 'male', 'female')).toBe('mothersBrothersDaughter')
     expect(cousin('female', 'female', 'male')).toBe('mothersSistersSon')
+  })
+})
+
+describe('more than one relation', () => {
+  const person = (id: string, gender: Gender): Person => ({ id, name: id, gender, createdAt: 0 })
+  const link = (type: Relation['type'], from: string, to: string): Relation => ({ id: `${type}-${from}-${to}`, type, from, to })
+
+  it('shows grandson and also husband of the granddaughter', () => {
+    // me -> son -> grandson t; me -> daughter -> granddaughter g; t is married to g
+    const people = ['me', 'son', 'dau'].map((id) => person(id, id === 'dau' ? 'female' : 'male')).concat([person('t', 'male'), person('g', 'female')])
+    const relations = [
+      link('parent', 'me', 'son'), link('parent', 'me', 'dau'),
+      link('parent', 'son', 't'), link('parent', 'dau', 'g'), link('spouse', 't', 'g'),
+    ]
+    const all = describeAllKin('me', 't', people, relations)
+    expect(all.map((d) => d.key)).toEqual(['sonsSon', 'relativesSpouse'])
+    expect(all[1].of?.key).toBe('daughtersDaughter')
+  })
+
+  it('does not call a real parent a stepparent just because the parents are married', () => {
+    const people = [person('me', 'male'), person('f', 'male'), person('m', 'female')]
+    const relations = [link('parent', 'f', 'me'), link('parent', 'm', 'me'), link('spouse', 'f', 'm')]
+    expect(describeAllKin('me', 'f', people, relations).map((d) => d.key)).toEqual(['father'])
+    expect(describeAllKin('me', 'm', people, relations).map((d) => d.key)).toEqual(['mother'])
+  })
+
+  it('lists one entry when there is only one way, and none when not connected', () => {
+    const people = [person('a', 'male'), person('b', 'male'), person('z', 'male')]
+    expect(describeAllKin('a', 'b', people, [link('parent', 'a', 'b')]).map((d) => d.key)).toEqual(['son'])
+    expect(describeAllKin('a', 'z', people, [link('parent', 'a', 'b')])).toEqual([])
   })
 })

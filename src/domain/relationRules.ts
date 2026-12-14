@@ -39,6 +39,22 @@ export function isOlder(olderId: string, youngerId: string, relations: Relation[
   return false
 }
 
+/**
+ * When `parentId` becomes a parent of `childId`, who else is already a parent of that child
+ * but not yet linked to `parentId`? Two parents of one child are, by default, a couple.
+ */
+export function unlinkedCoParents(relations: Relation[], parentId: string, childId: string): string[] {
+  const coupled = (a: string, b: string) =>
+    relations.some((r) => r.type === 'spouse' && ((r.from === a && r.to === b) || (r.from === b && r.to === a)))
+  return [
+    ...new Set(
+      relations
+        .filter((r) => r.type === 'parent' && r.to === childId && r.from !== parentId)
+        .map((r) => r.from),
+    ),
+  ].filter((other) => !coupled(parentId, other))
+}
+
 /** Decides whether a new edge keeps the family data consistent. */
 export function checkNewRelation(
   relations: Relation[],

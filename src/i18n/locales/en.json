@@ -56,7 +56,8 @@
     },
     "needTwo": "Add at least two people to connect them.",
     "of": "of",
-    "intro": "Say how two people are related. For example: Ali is the Parent of Sara."
+    "intro": "Say how two people are related. For example: Ali is the Parent of Sara.",
+    "coupled": "{{a}} and {{b}} are both parents of the same child, so they are now linked as husband and wife (Undo takes it back)."
   },
   "search": {
     "title": "Find a relative",
@@ -164,7 +165,8 @@
     "mothersSistersDaughter": "Cousin (maternal aunt's daughter)"
   },
   "answer": {
-    "clear": "Clear selection"
+    "clear": "Clear selection",
+    "also": "Also"
   },
   "common": {
     "cancel": "Cancel"

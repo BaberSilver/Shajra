@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkNewRelation } from './relationRules'
+import { checkNewRelation, unlinkedCoParents } from './relationRules'
 import type { Relation } from './types'
 
 const parent = (from: string, to: string): Relation => ({ id: `${from}-${to}`, type: 'parent', from, to })
@@ -30,5 +30,16 @@ describe('elder links', () => {
     expect(checkNewRelation(rels, 'elder', 'c', 'a')).toEqual({ ok: false, reason: 'age' })
     expect(checkNewRelation(rels, 'elder', 'a', 'c')).toEqual({ ok: false, reason: 'duplicate' })
     expect(checkNewRelation(rels, 'elder', 'a', 'd')).toEqual({ ok: true })
+  })
+})
+
+describe('unlinkedCoParents', () => {
+  const spouse = (a: string, b: string): Relation => ({ id: `s-${a}-${b}`, type: 'spouse', from: a, to: b })
+  it('finds the child’s other parent when the two are not linked yet', () => {
+    expect(unlinkedCoParents([parent('mum', 'kid')], 'dad', 'kid')).toEqual(['mum'])
+  })
+  it('ignores a parent who is already married to the new one, and a child with no other parent', () => {
+    expect(unlinkedCoParents([parent('mum', 'kid'), spouse('mum', 'dad')], 'dad', 'kid')).toEqual([])
+    expect(unlinkedCoParents([], 'dad', 'kid')).toEqual([])
   })
 })

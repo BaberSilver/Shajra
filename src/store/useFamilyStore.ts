@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { familyRepository } from '../db/familyRepository'
-import { checkNewRelation, type RelationCheck } from '../domain/relationRules'
+import { checkNewRelation, unlinkedCoParents, type RelationCheck } from '../domain/relationRules'
 import type { FamilySnapshot, Gender, Person, Relation, RelationType } from '../domain/types'
 
 /** How many steps back undo can go. */
@@ -20,8 +20,11 @@ interface FamilyState {
   removePerson: (id: string) => Promise<void>
   /** Deletes several people (and their links) as one undoable step. */
   removePeople: (ids: string[]) => Promise<void>
-  /** Adds the link unless it would be invalid; the result says why not. */
-  addRelation: (type: RelationType, from: string, to: string) => Promise<RelationCheck>
+  /**
+   * Adds the link unless it would be invalid; the result says why not. A new parent is also
+   * linked as spouse to the child's other parent(s), and `coupled` lists those people.
+   */
+  addRelation: (type: RelationType, from: string, to: string) => Promise<RelationCheck & { coupled?: string[] }>
   removeRelation: (id: string) => Promise<void>
   mergeSnapshot: (snapshot: FamilySnapshot) => Promise<void>
   /** Removes every person and link (undo brings them back). */
@@ -87,8 +90,11 @@ export const useFamilyStore = create<FamilyState>((set, get) => {
       if (!check.ok) return check
       remember()
       await familyRepository.addRelation(type, from, to)
+      // Two parents of the same child are a couple, (Undo takes back both links).
+      const coupled = type === 'parent' ? unlinkedCoParents(get().relations, from, to) : []
+      for (const other of coupled) await familyRepository.addRelation('spouse', from, other)
       await refresh()
-      return check
+      return { ...check, coupled }
     },
     removeRelation: async (id) => {
       remember()

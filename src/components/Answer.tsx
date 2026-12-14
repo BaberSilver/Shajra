@@ -1,5 +1,6 @@
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { describeKin } from '../domain/relationEngine'
+import { describeAllKin } from '../domain/relationEngine'
 import { kinLabel } from '../i18n/kin'
 import { useDisplayName } from '../hooks/useDisplayName'
 import { useFamilyStore } from '../store/useFamilyStore'
@@ -17,9 +18,13 @@ export function Answer({ onEdit }: { onEdit: () => void }) {
   const { selectedId, select } = useSelectionStore()
 
   const person = people.find((p) => p.id === selectedId)
+  const kinds = useMemo(
+    () => (meId && person ? describeAllKin(meId, person.id, people, relations) : []),
+    [meId, person, people, relations],
+  )
   if (!person) return null
 
-  const kin = meId ? describeKin(meId, person.id, people, relations) : null
+  const [kin, ...extras] = kinds
   const other = OTHER[language]
 
   return (
@@ -45,6 +50,17 @@ export function Answer({ onEdit }: { onEdit: () => void }) {
           </p>
           <p className="answer-kin">{kinLabel(t, kin)}</p>
         </>
+      )}
+
+      {extras.length > 0 && (
+        <div className="answer-extra">
+          <p className="note">{t('answer.also')}</p>
+          <ul>
+            {extras.map((extra, i) => (
+              <li key={i}>{kinLabel(t, extra)}</li>
+            ))}
+          </ul>
+        </div>
       )}
 
       <div className="answer-foot">

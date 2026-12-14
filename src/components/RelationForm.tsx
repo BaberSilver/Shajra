@@ -12,6 +12,7 @@ export function RelationForm() {
   const [second, setSecond] = useState('')
   const [type, setType] = useState<RelationType>('parent')
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
 
   if (people.length < 2) return <p className="note">{t('relation.needTwo')}</p>
 
@@ -20,6 +21,12 @@ export function RelationForm() {
     if (!first || !second) return
     const result = await addRelation(type, first, second)
     setError(result.ok ? '' : t(`relation.errors.${result.reason}`))
+    const partner = (id: string) => nameOf(people.find((p) => p.id === id)!)
+    setNotice(
+      result.ok && result.coupled?.length
+        ? result.coupled.map((other) => t('relation.coupled', { a: partner(first), b: partner(other) })).join(' ')
+        : '',
+    )
   }
 
   const options = (
@@ -66,6 +73,9 @@ export function RelationForm() {
       </button>
       <p className="error" role="alert">
         {error}
+      </p>
+      <p className="note" role="status">
+        {notice}
       </p>
     </form>
   )

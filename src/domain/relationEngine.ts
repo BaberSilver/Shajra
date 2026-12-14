@@ -254,8 +254,12 @@ export function describeKin(
 ): KinDetail | null {
   if (meId === targetId) return { key: 'self' }
   const hops = findPath(meId, targetId, people, relations)
-  if (!hops) return null
+  return hops && describePath(hops, meId, people, relations)
+}
 
+/** Words one particular path from `meId` to its last person. */
+function describePath(hops: Hop[], meId: string, people: Person[], relations: Relation[]): KinDetail {
+  const targetId = hops[hops.length - 1].person.id
   const signature = hops.map((h) => h.step).join('')
   const via = hops.map((h) => h.person)
   const target = via[via.length - 1]
@@ -284,6 +288,72 @@ export function describeKin(
 
   return { key: 'relative' }
 }
+
+/** Longest chain of links walked when looking for further ways two people are related. */
+const MAX_EXTRA_HOPS = 6
+/** Stops a huge, tangled family from making the search slow. */
+const MAX_STEPS = 20000
+/**
+ * Step relatives are an artefact of taking a longer way round (my mother's husband is my
+ * father, not my stepfather), and "relative" says nothing; neither is shown as an extra.
+ */
+const NOT_AN_EXTRA = new Set<KinKey>(['relative', 'self', 'stepFather', 'stepMother', 'stepSon', 'stepDaughter'])
+
+/** Every simple path from `fromId` to `toId` of at most `MAX_EXTRA_HOPS` links, shortest first. */
+function findPaths(fromId: string, toId: string, people: Person[], relations: Relation[]): Hop[][] {
+  const byId = new Map(people.map((p) => [p.id, p]))
+  const found: Hop[][] = []
+  const visited = new Set([fromId])
+  let steps = 0
+
+  const walk = (current: string, trail: Hop[]) => {
+    if (steps++ > MAX_STEPS) return
+    if (current === toId) {
+      found.push(trail)
+      return
+    }
+    if (trail.length >= MAX_EXTRA_HOPS) return
+    for (const next of neighbours(current, relations)) {
+      const person = byId.get(next.id)
+      if (!person || visited.has(next.id)) continue
+      visited.add(next.id)
+      walk(next.id, [...trail, { step: next.step, person }])
+      visited.delete(next.id)
+    }
+  }
+  walk(fromId, [])
+  return found.sort((a, b) => a.length - b.length)
+}
+
+/**
+ * Every different way `targetId` is related to `meId`, closest first. Usually one,
+ * but someone can be both your grandson and the husband of your granddaughter.
+ */
+export function describeAllKin(
+  meId: string,
+  targetId: string,
+  people: Person[],
+  relations: Relation[],
+  limit = 3,
+): KinDetail[] {
+  const first = describeKin(meId, targetId, people, relations)
+  if (!first) return []
+  const result = [first]
+  const seen = new Set([kinId(first)])
+  if (meId === targetId) return result
+
+  for (const hops of findPaths(meId, targetId, people, relations)) {
+    if (result.length >= limit) break
+    const detail = describePath(hops, meId, people, relations)
+    if (NOT_AN_EXTRA.has(detail.key) || seen.has(kinId(detail))) continue
+    seen.add(kinId(detail))
+    result.push(detail)
+  }
+  return result
+}
+
+/** Two details that read the same count as one. */
+const kinId = (d: KinDetail): string => `${d.key}:${d.up ?? ''}:${d.down ?? ''}:${d.of ? kinId(d.of) : ''}`
 
 /** What is `targetId` to `meId`? Returns a KinKey, or null when not connected. */
 export function describeRelation(
