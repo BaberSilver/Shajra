@@ -63,6 +63,8 @@ export function FamilyGraph() {
   const { selectedId, select } = useSelectionStore()
   /** Where nodes are while being dragged; saved to the database on release. */
   const [dragging, setDragging] = useState<Record<string, XYPosition>>({})
+  const [sizes, setSizes] = useState<Record<string, { width: number; height: number }>>({})
+
 
   /** People and links on the way from "me" to the selected person. */
   const path = useMemo(() => {
@@ -101,6 +103,7 @@ export function FamilyGraph() {
         id: p.id,
         type: 'person',
         position: dragging[p.id] ?? positions.get(p.id) ?? { x: 0, y: 0 },
+        measured : sizes[p.id],
         data: { label: nameOf(p) },
         ariaLabel: nameOf(p),
         className: [
@@ -113,7 +116,7 @@ export function FamilyGraph() {
           .filter(Boolean)
           .join(' '),
       })),
-    [people, positions, dragging, nameOf, meId, selectedId, path],
+    [people, positions, dragging, nameOf, meId, selectedId, path, sizes],
   )
 
   const edges = useMemo<Edge[]>(
@@ -145,6 +148,10 @@ export function FamilyGraph() {
       if (change.type === 'position' && change.position) {
         const { id, position } = change
         setDragging((current) => ({ ...current, [id]: position }))
+      }
+      if(change.type === 'dimensions' && change.dimensions) {
+        const { id, dimensions } = change
+        setSizes((s)=> ({ ...s, [id]: dimensions }))
       }
     }
   }
