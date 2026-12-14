@@ -3,23 +3,28 @@ import { useTranslation } from 'react-i18next'
 import { useFamilyStore } from '../store/useFamilyStore'
 import { useSettingsStore } from '../store/useSettingsStore'
 import type { Gender } from '../domain/types'
+import { PhotoField } from './PhotoField'
 
-export function PersonForm() {
+export function PersonForm({ onConnect }: { onConnect: () => void }) {
   const { t } = useTranslation()
-  const addPerson = useFamilyStore((s) => s.addPerson)
+  const { addPerson, people } = useFamilyStore()
+  const [added, setAdded] = useState('')
   const { meId, setMeId } = useSettingsStore()
   const [name, setName] = useState('')
   const [nameAlt, setNameAlt] = useState('')
   const [gender, setGender] = useState<Gender>('male')
   const [isMe, setIsMe] = useState(false)
+  const [photo, setPhoto] = useState<string>()
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (!name.trim()) return
-    const person = await addPerson(name, gender, nameAlt)
+    const person = await addPerson(name, gender, nameAlt, photo)
+    setAdded(person.name)
     if (isMe || !meId) setMeId(person.id)
     setName('')
     setNameAlt('')
+    setPhoto(undefined)
     setIsMe(false)
   }
 
@@ -43,6 +48,8 @@ export function PersonForm() {
         <span id="new-alt-hint" className="note">{t('person.nameAltHint')}</span>
       </label>
 
+      <PhotoField value={photo} onChange={setPhoto} />
+
       <fieldset>
         <legend>{t('person.gender')}</legend>
         {(['male', 'female'] as Gender[]).map((g) => (
@@ -63,6 +70,17 @@ export function PersonForm() {
       <button type="submit" className="primary">
         {t('person.submit')}
       </button>
+
+      {added && (
+        <div role="status" className="next-step">
+          <p>{t('person.added', { name: added })}</p>
+          {people.length > 1 && (
+            <button type="button" onClick={onConnect}>
+              {t('person.thenConnect')}
+            </button>
+          )}
+        </div>
+      )}
     </form>
   )
 }

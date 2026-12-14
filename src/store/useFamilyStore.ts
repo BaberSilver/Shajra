@@ -13,8 +13,8 @@ interface FamilyState {
   /** Earlier states of the tree, newest last; undo pops the last one. */
   history: FamilySnapshot[]
   load: () => Promise<void>
-  addPerson: (name: string, gender: Gender, nameAlt?: string) => Promise<Person>
-  updatePerson: (id: string, changes: Pick<Partial<Person>, 'name' | 'nameAlt' | 'gender'>) => Promise<void>
+  addPerson: (name: string, gender: Gender, nameAlt?: string, photo?: string) => Promise<Person>
+  updatePerson: (id: string, changes: Pick<Partial<Person>, 'name' | 'nameAlt' | 'gender' | 'photo'>) => Promise<void>
   movePeople: (moves: { id: string; x: number; y: number }[]) => Promise<void>
   resetPositions: () => Promise<void>
   removePerson: (id: string) => Promise<void>
@@ -48,9 +48,9 @@ export const useFamilyStore = create<FamilyState>((set, get) => {
     loaded: false,
     history: [],
     load: refresh,
-    addPerson: async (name, gender, nameAlt) => {
+    addPerson: async (name, gender, nameAlt, photo) => {
       remember()
-      const person = await familyRepository.addPerson(name, gender, nameAlt)
+      const person = await familyRepository.addPerson(name, gender, nameAlt, photo)
       await refresh()
       return person
     },

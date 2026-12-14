@@ -124,3 +124,22 @@ describe('applyChanges', () => {
     expect(snapshot.people[0]).toMatchObject({ name: 'Ali Khan', x: 5, y: 6 })
   })
 })
+
+describe('photos', () => {
+  const photo = 'data:image/jpeg;base64,/9j/4AAQSkZJRg=='
+
+  it('keeps a valid photo and drops anything that is not a small image data URL', () => {
+    const kept = parseSnapshot({ ...snap([{ ...person('a', 'Ali'), photo }]) })
+    expect(kept.people[0].photo).toBe(photo)
+    for (const bad of ['http://example.com/x.jpg', 'data:text/html;base64,PGI+', 'javascript:alert(1)', 'data:image/jpeg;base64,' + 'A'.repeat(100_001)]) {
+      expect(parseSnapshot(snap([{ ...person('a', 'Ali'), photo: bad }])).people[0].photo).toBeUndefined()
+    }
+  })
+
+  it('proposes a new photo as an edit, but a file without photos changes nothing', () => {
+    const local = snap([person('a', 'Ali')])
+    expect(diffSnapshots(local, snap([{ ...person('a', 'Ali'), photo }]))).toHaveLength(1)
+    const withPhoto = snap([{ ...person('a', 'Ali'), photo }])
+    expect(diffSnapshots(withPhoto, snap([person('a', 'Ali')]))).toHaveLength(0)
+  })
+})

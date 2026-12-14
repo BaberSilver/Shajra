@@ -19,6 +19,11 @@ class ShajraDatabase extends Dexie {
       people: 'id, name',
       relations: 'id, from, to, type',
     })
+    // v3: people may carry `photo` (a small data URL). Not indexed, so the stores are unchanged.
+    this.version(3).stores({
+      people: 'id, name',
+      relations: 'id, from, to, type',
+    })
   }
 }
 

@@ -4,6 +4,7 @@ import { Answer } from './components/Answer'
 import { DataPanel } from './components/DataPanel'
 import { Drawer } from './components/Drawer'
 import { FamilyGraph } from './components/FamilyGraph'
+import { Guide } from './components/Guide'
 import { Header } from './components/Header'
 import { IdentityPrompt } from './components/IdentityPrompt'
 import { PersonEditor } from './components/PersonEditor'
@@ -21,7 +22,7 @@ type DrawerTabId = 'edit' | 'add' | 'connect' | 'share'
 export default function App() {
   const { t } = useTranslation()
   const { load, people, loaded, undo } = useFamilyStore()
-  const { theme, accent, maleTint, femaleTint, meId, setMeId } = useSettingsStore()
+  const { theme, accent, maleTint, femaleTint, meId, setMeId, setTipSeen } = useSettingsStore()
   const { selectedId, select, markMode, marked, setMarkMode, setMarked, clearMarks } = useSelectionStore()
   const selected = people.find((p) => p.id === selectedId)
   const meExists = people.some((p) => p.id === meId)
@@ -36,9 +37,12 @@ export default function App() {
     { id: 'connect', label: t('tabs.connect') },
     { id: 'share', label: t('tabs.share') },
   ]
+  /** Which floating panel was opened last; it is drawn in front of the other one. */
+  const [front, setFront] = useState<'drawer' | 'palette'>('drawer')
   const openDrawer = (id: DrawerTabId) => {
     setTab(id)
     setDrawerOpen(true)
+    setFront('drawer')
   }
 
   const [helpOpen, setHelpOpen] = useState(false)
@@ -66,6 +70,11 @@ export default function App() {
     },
   })
 
+  // Once someone has searched or tapped a person, the "search a name" tip has done its job.
+  useEffect(() => {
+    if (selectedId) setTipSeen(true)
+  }, [selectedId, setTipSeen])
+
   useEffect(() => {
     void load()
   }, [load])
@@ -91,16 +100,23 @@ export default function App() {
   }, [maleTint, femaleTint])
 
   return (
-    <div className="app">
-      <Header menuOpen={drawerOpen} onMenu={() => setDrawerOpen((open) => !open)} onHelp={() => setHelpOpen(true)} />
+    <div className="app" data-front={front}>
+      <Header
+        menuOpen={drawerOpen}
+        onAdd={() => openDrawer('add')}
+        onHelp={() => setHelpOpen(true)}
+        onPalette={() => setFront('palette')}
+      />
       <main className="stage">
         <FamilyGraph />
         <SearchPanel />
+        {!drawerOpen && !selected && <Guide onOpen={openDrawer} />}
         <Answer onEdit={() => openDrawer('edit')} />
 
         {loaded && people.length === 0 && !drawerOpen && (
           <div className="empty">
             <p>{t('person.empty')}</p>
+            <p className="note">{t('person.emptyHint')}</p>
             <button type="button" className="primary" onClick={() => openDrawer('add')}>
               {t('person.emptyAction')}
             </button>
@@ -113,7 +129,7 @@ export default function App() {
 
         <Drawer open={drawerOpen} onClose={closeDrawer} tabs={tabs} active={activeTab} onTab={setTab}>
           {activeTab === 'edit' && selected && <PersonEditor key={selected.id} person={selected} />}
-          {activeTab === 'add' && <PersonForm />}
+          {activeTab === 'add' && <PersonForm onConnect={() => setTab('connect')} />}
           {activeTab === 'connect' && <RelationForm />}
           {activeTab === 'share' && <DataPanel />}
         </Drawer>

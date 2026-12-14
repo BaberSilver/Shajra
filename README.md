@@ -24,6 +24,8 @@ or Urdu (chacha, chachi, khala, mamu, nana, dada, ...).
 - **Select several**: press "Select several" (or hold Shift/Ctrl while clicking), tap people to mark them (on a computer you can also drag a rectangle: hold Shift, or just drag while the button is on; the right mouse button then moves the tree), then drag one to move the whole group or delete them together (undoable).
 - **Older and younger**: in Connect, choose "Elder sibling" (for example Bilal is the elder sibling of Ali). Answers then say "Elder brother" / "Younger sister", and a father's brother becomes "Taya" (older than your father) or "Chacha" (younger). Without these links the plain words are kept. Real ages may come later.
 - **Keyboard shortcuts**: press `?` for the list: `/` search, `Ctrl+Z` undo, `N` add, `C` connect, `S` share, `E` edit, `M` select several, `Ctrl+A` select all, `+` `-` `0` zoom, `Esc` back out.
+- **Photos**: add an optional picture to a person. It is shrunk to a small square on your device and shows in the tree and the answer card. Photos travel inside the shared file; an import adds or changes photos but never removes them.
+- **Guided start**: the header button reads "Add person", and a short tip shows what to do next (add a relative, connect them, search a name). It goes away on its own.
 - **Box colours**: pick a fill colour for male and female boxes in the palette popover.
 - **Voice search**: speak a name, in browsers that support the Web Speech API.
 - **Customizable UI**: a paper-and-ink look in light and dark themes, with four accent colors. Add, connect and share live in a drawer (a bottom sheet on phones); accent colors and reset positions are in a palette popover in the header.

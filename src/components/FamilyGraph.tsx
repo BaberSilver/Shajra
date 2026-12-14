@@ -120,7 +120,7 @@ export function FamilyGraph() {
         measured: sizes[p.id],
         // Marked people are React Flow's selection, so dragging one drags the whole group.
         selected: marked.includes(p.id),
-        data: { label: nameOf(p) },
+        data: { label: nameOf(p), photo: p.photo },
         ariaLabel: nameOf(p),
         className: [
           'node',

@@ -14,6 +14,8 @@ interface SettingsState {
   accent: Accent
   maleTint: Tint
   femaleTint: Tint
+  /** the "search a name" tip has been seen or dismissed */
+  tipSeen: boolean
   /** the person the user identifies as ("me") */
   meId: string | null
   setLanguage: (language: Language) => void
@@ -22,6 +24,7 @@ interface SettingsState {
   setMaleTint: (tint: Tint) => void
   setFemaleTint: (tint: Tint) => void
   setMeId: (id: string | null) => void
+  setTipSeen: (seen: boolean) => void
 }
 
 /** Preferences are kept in localStorage - also local to the device. */
@@ -33,6 +36,7 @@ export const useSettingsStore = create<SettingsState>()(
       accent: 'blue',
       maleTint: 'blue',
       femaleTint: 'rose',
+      tipSeen: false,
       meId: null,
       setLanguage: (language) => set({ language }),
       setTheme: (theme) => set({ theme }),
@@ -40,6 +44,7 @@ export const useSettingsStore = create<SettingsState>()(
       setMaleTint: (maleTint) => set({ maleTint }),
       setFemaleTint: (femaleTint) => set({ femaleTint }),
       setMeId: (meId) => set({ meId }),
+      setTipSeen: (tipSeen) => set({ tipSeen }),
     }),
     { name: 'shajra-settings' },
   ),

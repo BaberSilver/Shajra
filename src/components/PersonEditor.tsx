@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { Gender, Person } from '../domain/types'
 import { useDisplayName } from '../hooks/useDisplayName'
 import { useFamilyStore } from '../store/useFamilyStore'
+import { PhotoField } from './PhotoField'
 import { useSelectionStore } from '../store/useSelectionStore'
 
 /** Edit or delete the selected person. Remounted per person (see `key` in the parent). */
@@ -14,12 +15,13 @@ export function PersonEditor({ person }: { person: Person }) {
   const [name, setName] = useState(person.name)
   const [nameAlt, setNameAlt] = useState(person.nameAlt ?? '')
   const [gender, setGender] = useState<Gender>(person.gender)
+  const [photo, setPhoto] = useState(person.photo)
   const [confirming, setConfirming] = useState(false)
 
   const save = async (e: FormEvent) => {
     e.preventDefault()
     if (!name.trim()) return
-    await updatePerson(person.id, { name, nameAlt, gender })
+    await updatePerson(person.id, { name, nameAlt, gender, photo })
   }
 
   const remove = async () => {
@@ -41,6 +43,8 @@ export function PersonEditor({ person }: { person: Person }) {
         <input value={nameAlt} onChange={(e) => setNameAlt(e.target.value)} aria-describedby="alt-hint" />
         <span id="alt-hint" className="note">{t('person.nameAltHint')}</span>
       </label>
+
+      <PhotoField value={photo} onChange={setPhoto} />
 
       <fieldset>
         <legend>{t('person.gender')}</legend>

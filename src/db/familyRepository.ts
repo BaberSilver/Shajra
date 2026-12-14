@@ -18,12 +18,13 @@ export const familyRepository = {
     })
   },
 
-  async addPerson(name: string, gender: Gender, nameAlt?: string): Promise<Person> {
+  async addPerson(name: string, gender: Gender, nameAlt?: string, photo?: string): Promise<Person> {
     const alt = nameAlt?.trim()
     const person: Person = {
       id: crypto.randomUUID(),
       name: name.trim(),
       ...(alt && { nameAlt: alt }),
+      ...(photo && { photo }),
       gender,
       createdAt: Date.now(),
     }

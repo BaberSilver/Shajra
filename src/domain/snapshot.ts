@@ -3,13 +3,15 @@ import type { FamilySnapshot, Gender, Person, Relation, RelationType } from './t
 
 const MAX_PEOPLE = 5000
 const MAX_NAME_LENGTH = 200
+const MAX_PHOTO_LENGTH = 100_000
+const PHOTO_PATTERN = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
 const isText = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0
 
 function parsePerson(raw: unknown): Person | null {
   if (!isRecord(raw)) return null
-  const { id, name, nameAlt, gender, createdAt } = raw
+  const { id, name, nameAlt, gender, createdAt, photo } = raw
   if (!isText(id) || !isText(name) || name.length > MAX_NAME_LENGTH) return null
   if (gender !== 'male' && gender !== 'female') return null
   const alt = typeof nameAlt === 'string' ? nameAlt.trim().slice(0, MAX_NAME_LENGTH) : ''
@@ -17,6 +19,7 @@ function parsePerson(raw: unknown): Person | null {
     id,
     name: name.trim(),
     ...(alt && { nameAlt: alt }),
+    ...(typeof photo === 'string' && photo.length <= MAX_PHOTO_LENGTH && PHOTO_PATTERN.test(photo) && { photo }),
     gender: gender as Gender,
     createdAt: typeof createdAt === 'number' && Number.isFinite(createdAt) ? createdAt : 0,
   }
@@ -105,8 +108,12 @@ export function remapPeople(incoming: FamilySnapshot, mapping: PersonMapping): F
   return { version: 1, people, relations }
 }
 
-const sameName = (a: Person, b: Person) =>
-  a.name === b.name && (a.nameAlt ?? '') === (b.nameAlt ?? '') && a.gender === b.gender
+/** A file without a photo never counts as a change: imports add or edit, they do not remove. */
+const sameName = (existing: Person, incoming: Person) =>
+  existing.name === incoming.name &&
+  (existing.nameAlt ?? '') === (incoming.nameAlt ?? '') &&
+  existing.gender === incoming.gender &&
+  (!incoming.photo || incoming.photo === existing.photo)
 
 const relationKey = (r: Pick<Relation, 'type' | 'from' | 'to'>) =>
   r.type === 'spouse' ? `spouse:${[r.from, r.to].sort().join('|')}` : `${r.type}:${r.from}>${r.to}`
@@ -125,7 +132,13 @@ export function diffSnapshots(local: FamilySnapshot, incoming: FamilySnapshot): 
       // Hand-placed positions belong to the sender's screen, not yours.
       changes.push({ key: `p:${person.id}`, kind: 'addPerson', person: { ...person, x: undefined, y: undefined } })
     } else if (!sameName(existing, person)) {
-      const after: Person = { ...existing, name: person.name, nameAlt: person.nameAlt, gender: person.gender }
+      const after: Person = {
+        ...existing,
+        name: person.name,
+        nameAlt: person.nameAlt,
+        gender: person.gender,
+        photo: person.photo ?? existing.photo,
+      }
       changes.push({ key: `e:${person.id}`, kind: 'editPerson', before: existing, after })
     }
   }

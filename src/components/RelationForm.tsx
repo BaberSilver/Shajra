@@ -36,6 +36,7 @@ export function RelationForm() {
   return (
     <form className="panel" onSubmit={submit}>
       <h2>{t('relation.add')}</h2>
+      <p className="note">{t('relation.intro')}</p>
 
       <label>
         {t('relation.first')}
@@ -54,7 +55,7 @@ export function RelationForm() {
       </label>
 
       <label>
-        <span className="visually-hidden">{t('relation.first')}</span>
+        {t('relation.of')}
         <select value={second} onChange={(e) => setSecond(e.target.value)} required>
           {options}
         </select>

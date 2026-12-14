@@ -12,6 +12,8 @@ export interface Person {
   nameAlt?: string
   gender: Gender
   createdAt: number
+  /** Small square picture as a data URL (see services/photo.ts); kept as text so it travels in the share file. */
+  photo?: string
   /** Position saved after the user moved the node by hand; absent = automatic layout. */
   x?: number
   y?: number

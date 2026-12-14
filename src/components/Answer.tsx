@@ -39,6 +39,7 @@ export function Answer({ onEdit }: { onEdit: () => void }) {
       ) : (
         <>
           <p className="answer-lead">
+            {person.photo && <img className="answer-photo" src={person.photo} alt="" />}
             {nameOf(person)}
             {kin.key !== 'self' && ` ${t('search.isYour')}`}
           </p>

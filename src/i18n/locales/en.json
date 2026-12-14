@@ -7,7 +7,7 @@
     "language": "Language",
     "theme": "Theme",
     "accent": "Colour",
-    "menu": "Add & share",
+    "menu": "Add person",
     "close": "Close",
     "appearance": "Appearance",
     "undo": "Undo last change",
@@ -33,16 +33,19 @@
     "save": "Save changes",
     "delete": "Delete person",
     "deleteYes": "Yes, delete",
-    "deleteConfirm": "Delete {{name}} and all their links? This can't be undone."
+    "deleteConfirm": "Delete {{name}} and all their links? This can't be undone.",
+    "emptyHint": "Then add your relatives and connect them. Search any name to see how that person is related to you.",
+    "added": "{{name}} was added. Add another person, or connect the people you have.",
+    "thenConnect": "Connect people"
   },
   "relation": {
     "add": "Connect people",
-    "first": "Person",
-    "second": "is the … of",
+    "first": "This person",
+    "second": "is the …",
     "types": {
-      "parent": "Parent",
-      "spouse": "Spouse",
-      "elder": "Elder sibling"
+      "parent": "Parent (mother or father)",
+      "spouse": "Husband or wife",
+      "elder": "Elder sibling (older brother or sister)"
     },
     "submit": "Connect",
     "errors": {
@@ -51,7 +54,9 @@
       "cycle": "That would make someone their own ancestor.",
       "age": "That contradicts an older/younger link you already added."
     },
-    "needTwo": "Add at least two people to connect them."
+    "needTwo": "Add at least two people to connect them.",
+    "of": "of",
+    "intro": "Say how two people are related. For example: Ali is the Parent of Sara."
   },
   "search": {
     "title": "Find a relative",
@@ -218,5 +223,19 @@
     "help": "This list",
     "drag": "drag",
     "box": "Mark everyone inside the rectangle"
+  },
+  "guide": {
+    "addRelative": "Good start! Now add a relative, such as a parent, sibling or child.",
+    "addAction": "Add a person",
+    "connect": "Now connect them: say who is whose parent or spouse.",
+    "connectAction": "Connect people",
+    "search": "Type a name in the search bar below to see how that person is related to you.",
+    "gotIt": "Got it"
+  },
+  "photo": {
+    "add": "Add a photo (optional)",
+    "change": "Change photo",
+    "remove": "Remove",
+    "failed": "That picture couldn't be read. Try another."
   }
 }

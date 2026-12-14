@@ -6,11 +6,13 @@ import { useSettingsStore } from '../store/useSettingsStore'
 
 interface HeaderProps {
   menuOpen: boolean
-  onMenu: () => void
+  onAdd: () => void
   onHelp: () => void
+  /** called when the palette opens, so the app can bring it to the front */
+  onPalette: () => void
 }
 
-export function Header({ menuOpen, onMenu, onHelp }: HeaderProps) {
+export function Header({ menuOpen, onAdd, onHelp, onPalette }: HeaderProps) {
   const { t } = useTranslation()
   const { language, theme, setLanguage, setTheme } = useSettingsStore()
   const { history, undo } = useFamilyStore()
@@ -79,7 +81,10 @@ export function Header({ menuOpen, onMenu, onHelp }: HeaderProps) {
             aria-label={t('nav.appearance')}
             aria-expanded={paletteOpen}
             aria-controls="palette-popover"
-            onClick={() => setPaletteOpen((open) => !open)}
+            onClick={() => {
+              if (!paletteOpen) onPalette()
+              setPaletteOpen((open) => !open)
+            }}
           >
             <span aria-hidden="true">🎨︎</span>
           </button>
@@ -104,8 +109,9 @@ export function Header({ menuOpen, onMenu, onHelp }: HeaderProps) {
           className="primary"
           aria-expanded={menuOpen}
           aria-controls="drawer"
-          onClick={onMenu}
+          onClick={onAdd}
         >
+          <span aria-hidden="true">＋ </span>
           {t('nav.menu')}
         </button>
       </div>
