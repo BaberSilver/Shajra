@@ -22,16 +22,58 @@ interface RuleContext {
   /** people along the path; via[via.length - 1] is the target */
   via: Person[]
   target: Person
+  meId: string
+  relations: Relation[]
 }
 
 const isMale = (p: Person) => p.gender === 'male'
 const pick = (p: Person, male: KinKey, female: KinKey): KinKey => (isMale(p) ? male : female)
 
+const parentIds = (id: string, relations: Relation[]) =>
+  new Set(relations.filter((r) => r.type === 'parent' && r.to === id).map((r) => r.from))
+
+/**
+ * Half-siblings share some, but not all, known parents. If either side has
+ * no recorded extra parent we cannot tell, so we assume full siblings.
+ */
+function isHalfSibling(meId: string, targetId: string, relations: Relation[]): boolean {
+  const mine = parentIds(meId, relations)
+  const theirs = parentIds(targetId, relations)
+  return [...mine].some((id) => !theirs.has(id)) && [...theirs].some((id) => !mine.has(id))
+}
+
 const RULES: Record<string, (c: RuleContext) => KinKey> = {
   P: ({ target }) => pick(target, 'father', 'mother'),
   C: ({ target }) => pick(target, 'son', 'daughter'),
   S: ({ target }) => pick(target, 'husband', 'wife'),
-  PC: ({ target }) => pick(target, 'brother', 'sister'),
+  PC: ({ target, meId, relations }) =>
+    isHalfSibling(meId, target.id, relations)
+      ? pick(target, 'halfBrother', 'halfSister')
+      : pick(target, 'brother', 'sister'),
+
+  // Step relatives: a parent's other spouse, a spouse's other child.
+  PS: ({ target }) => pick(target, 'stepFather', 'stepMother'),
+  SC: ({ target }) => pick(target, 'stepSon', 'stepDaughter'),
+
+  // A spouse's siblings
+  SPC: ({ via, target }) =>
+    isMale(via[0])
+      ? pick(target, 'husbandsBrother', 'husbandsSister')
+      : pick(target, 'wifesBrother', 'wifesSister'),
+
+  // One generation further up and down
+  PPP: ({ via, target }) =>
+    isMale(via[0])
+      ? pick(target, 'paternalGreatGrandfather', 'paternalGreatGrandmother')
+      : pick(target, 'maternalGreatGrandfather', 'maternalGreatGrandmother'),
+  CCC: ({ via, target }) =>
+    isMale(via[0])
+      ? pick(target, 'greatGrandsonViaSon', 'greatGranddaughterViaSon')
+      : pick(target, 'greatGrandsonViaDaughter', 'greatGranddaughterViaDaughter'),
+  PPPC: ({ via, target }) =>
+    isMale(via[1])
+      ? pick(target, 'grandfathersBrother', 'grandfathersSister')
+      : pick(target, 'grandmothersBrother', 'grandmothersSister'),
 
   PP: ({ via, target }) =>
     isMale(via[0])
@@ -129,5 +171,5 @@ export function describeRelation(
   if (!rule) return 'relative'
 
   const via = hops.map((h) => h.person)
-  return rule({ via, target: via[via.length - 1] })
+  return rule({ via, target: via[via.length - 1], meId, relations })
 }

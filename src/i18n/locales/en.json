@@ -1,6 +1,16 @@
 {
-  "app": { "title": "Shajra", "tagline": "Your family tree, kept private on your device" },
-  "nav": { "language": "Language", "theme": "Theme", "accent": "Colour" },
+  "app": {
+    "title": "Shajra",
+    "tagline": "Your family tree, kept private on your device"
+  },
+  "nav": {
+    "language": "Language",
+    "theme": "Theme",
+    "accent": "Colour",
+    "menu": "Add & share",
+    "close": "Close",
+    "appearance": "Appearance"
+  },
   "person": {
     "add": "Add a person",
     "name": "Name",
@@ -11,13 +21,17 @@
     "submit": "Add",
     "me": "This is me",
     "meSet": "You are",
-    "empty": "Start by adding yourself."
+    "empty": "Start by adding yourself.",
+    "emptyAction": "Add yourself"
   },
   "relation": {
     "add": "Connect people",
     "first": "Person",
     "second": "is the … of",
-    "types": { "parent": "Parent", "spouse": "Spouse" },
+    "types": {
+      "parent": "Parent",
+      "spouse": "Spouse"
+    },
     "submit": "Connect"
   },
   "search": {
@@ -37,7 +51,9 @@
     "imported": "Imported successfully.",
     "importFailed": "That file could not be read."
   },
-  "graph": { "title": "Family tree" },
+  "graph": {
+    "title": "Family tree"
+  },
   "kin": {
     "self": "You",
     "father": "Father",
@@ -76,6 +92,31 @@
     "daughterInLaw": "Daughter-in-law",
     "brothersWife": "Brother's wife",
     "sistersHusband": "Sister's husband",
+    "wifesBrother": "Wife's brother",
+    "wifesSister": "Wife's sister",
+    "husbandsBrother": "Husband's brother",
+    "husbandsSister": "Husband's sister",
+    "stepFather": "Stepfather",
+    "stepMother": "Stepmother",
+    "stepSon": "Stepson",
+    "stepDaughter": "Stepdaughter",
+    "halfBrother": "Half-brother",
+    "halfSister": "Half-sister",
+    "paternalGreatGrandfather": "Paternal great-grandfather",
+    "paternalGreatGrandmother": "Paternal great-grandmother",
+    "maternalGreatGrandfather": "Maternal great-grandfather",
+    "maternalGreatGrandmother": "Maternal great-grandmother",
+    "greatGrandsonViaSon": "Great-grandson (son's line)",
+    "greatGranddaughterViaSon": "Great-granddaughter (son's line)",
+    "greatGrandsonViaDaughter": "Great-grandson (daughter's line)",
+    "greatGranddaughterViaDaughter": "Great-granddaughter (daughter's line)",
+    "grandfathersBrother": "Grandfather's brother",
+    "grandfathersSister": "Grandfather's sister",
+    "grandmothersBrother": "Grandmother's brother",
+    "grandmothersSister": "Grandmother's sister",
     "relative": "Relative"
+  },
+  "answer": {
+    "clear": "Clear selection"
   }
 }

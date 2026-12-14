@@ -54,6 +54,22 @@ function buildFamily() {
   person('daughtersSon', 'male'); parent('daughter', 'daughtersSon')
   person('daughtersDaughter', 'female'); parent('daughter', 'daughtersDaughter')
 
+  // Spouse's siblings, step and half relatives
+  person('wifesBrother', 'male'); parent('fatherInLaw', 'wifesBrother')
+  person('wifesSister', 'female'); parent('fatherInLaw', 'wifesSister')
+  person('stepmother', 'female'); spouse('father', 'stepmother')
+  person('halfBrother', 'male'); parent('father', 'halfBrother'); parent('stepmother', 'halfBrother')
+  person('stepdaughter', 'female'); parent('wife', 'stepdaughter')
+
+  // Further up and down the line
+  person('ggf', 'male'); parent('ggf', 'pgf')
+  person('pgfBrother', 'male'); parent('ggf', 'pgfBrother')
+  person('pgfSister', 'female'); parent('ggf', 'pgfSister')
+  person('mggm', 'female'); parent('mggm', 'mgm')
+  person('greatGrandson', 'male'); parent('sonsSon', 'greatGrandson')
+  person('greatGranddaughter', 'female'); parent('daughtersSon', 'greatGranddaughter')
+  person('cousinsSon', 'male'); parent('chachaSon', 'cousinsSon')
+
   // Someone not connected to anyone
   person('stranger', 'male')
 
@@ -111,10 +127,47 @@ describe('describeRelation', () => {
     ['daughtersHusband', 'sonInLaw'],
     ['brotherWife', 'brothersWife'],
     ['sisterHusband', 'sistersHusband'],
+    // spouse's siblings
+    ['wifesBrother', 'wifesBrother'],
+    ['wifesSister', 'wifesSister'],
+    // step and half relatives
+    ['stepmother', 'stepMother'],
+    ['stepdaughter', 'stepDaughter'],
+    ['halfBrother', 'halfBrother'],
+    // great-grandparents and great-grandchildren
+    ['ggf', 'paternalGreatGrandfather'],
+    ['mggm', 'maternalGreatGrandmother'],
+    ['greatGrandson', 'greatGrandsonViaSon'],
+    ['greatGranddaughter', 'greatGranddaughterViaDaughter'],
+    // grandparent's siblings
+    ['pgfBrother', 'grandfathersBrother'],
+    ['pgfSister', 'grandfathersSister'],
   ]
 
   it.each(cases)('%s is the %s of me', (target, expected) => {
     expect(relation('me', target)).toBe(expected)
+  })
+
+  it('keeps full siblings as brother/sister when a half-sibling exists', () => {
+    expect(relation('me', 'brother')).toBe('brother')
+    expect(relation('halfBrother', 'me')).toBe('halfBrother')
+  })
+
+  it('assumes full siblings when only one parent is recorded for one side', () => {
+    const onlyFather: Relation[] = [
+      { id: 'a', type: 'parent', from: 'f', to: 'x' },
+      { id: 'b', type: 'parent', from: 'f', to: 'y' },
+      { id: 'c', type: 'parent', from: 'm', to: 'y' },
+    ]
+    const two: Person[] = ['f', 'm', 'x', 'y'].map((id) => ({
+      id, name: id, gender: id === 'm' ? 'female' : 'male', createdAt: 0,
+    }))
+    expect(describeRelation('x', 'y', two, onlyFather)).toBe('brother')
+  })
+
+  it('describes a spouse\'s sibling from the husband\'s side', () => {
+    expect(relation('wife', 'brother')).toBe('husbandsBrother')
+    expect(relation('wife', 'sister')).toBe('husbandsSister')
   })
 
   it('returns null when two people are not connected', () => {
@@ -141,13 +194,8 @@ describe('describeRelation', () => {
   })
 
   it('falls back to "relative" for connected people without a specific rule', () => {
-    // wife's father's... great-grandparent has no rule yet
-    const extended: Person[] = [...people, { id: 'ggf', name: 'ggf', gender: 'male', createdAt: 0 }]
-    const extendedRelations: Relation[] = [
-      ...relations,
-      { id: 'p-ggf-pgf', type: 'parent', from: 'ggf', to: 'pgf' },
-    ]
-    expect(describeRelation('me', 'ggf', extended, extendedRelations)).toBe('relative')
+    // a cousin's child has no rule yet
+    expect(relation('me', 'cousinsSon')).toBe('relative')
   })
 })
 

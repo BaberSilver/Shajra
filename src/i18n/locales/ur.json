@@ -1,6 +1,16 @@
 {
-  "app": { "title": "شجرہ", "tagline": "آپ کا خاندانی شجرہ، آپ کے اپنے آلے پر محفوظ" },
-  "nav": { "language": "زبان", "theme": "تھیم", "accent": "رنگ" },
+  "app": {
+    "title": "شجرہ",
+    "tagline": "آپ کا خاندانی شجرہ، آپ کے اپنے آلے پر محفوظ"
+  },
+  "nav": {
+    "language": "زبان",
+    "theme": "تھیم",
+    "accent": "رنگ",
+    "menu": "شامل کریں اور شیئر",
+    "close": "بند کریں",
+    "appearance": "ظاہری شکل"
+  },
   "person": {
     "add": "فرد شامل کریں",
     "name": "نام",
@@ -11,13 +21,17 @@
     "submit": "شامل کریں",
     "me": "یہ میں ہوں",
     "meSet": "آپ ہیں",
-    "empty": "پہلے اپنا نام شامل کریں۔"
+    "empty": "پہلے اپنا نام شامل کریں۔",
+    "emptyAction": "اپنا نام شامل کریں"
   },
   "relation": {
     "add": "افراد کو جوڑیں",
     "first": "فرد",
     "second": "یہ ان کا … ہے",
-    "types": { "parent": "والد/والدہ", "spouse": "شریکِ حیات" },
+    "types": {
+      "parent": "والد/والدہ",
+      "spouse": "شریکِ حیات"
+    },
     "submit": "جوڑیں"
   },
   "search": {
@@ -37,7 +51,9 @@
     "imported": "کامیابی سے درآمد ہو گیا۔",
     "importFailed": "یہ فائل پڑھی نہیں جا سکی۔"
   },
-  "graph": { "title": "خاندانی شجرہ" },
+  "graph": {
+    "title": "خاندانی شجرہ"
+  },
   "kin": {
     "self": "آپ",
     "father": "والد (ابو)",
@@ -76,6 +92,31 @@
     "daughterInLaw": "بہو",
     "brothersWife": "بھابھی",
     "sistersHusband": "بہنوئی",
+    "wifesBrother": "سالا",
+    "wifesSister": "سالی",
+    "husbandsBrother": "دیور / جیٹھ",
+    "husbandsSister": "نند",
+    "stepFather": "سوتیلے والد",
+    "stepMother": "سوتیلی والدہ",
+    "stepSon": "سوتیلا بیٹا",
+    "stepDaughter": "سوتیلی بیٹی",
+    "halfBrother": "سوتیلا بھائی",
+    "halfSister": "سوتیلی بہن",
+    "paternalGreatGrandfather": "پڑدادا",
+    "paternalGreatGrandmother": "پڑدادی",
+    "maternalGreatGrandfather": "پڑنانا",
+    "maternalGreatGrandmother": "پڑنانی",
+    "greatGrandsonViaSon": "پڑپوتا",
+    "greatGranddaughterViaSon": "پڑپوتی",
+    "greatGrandsonViaDaughter": "پڑنواسا",
+    "greatGranddaughterViaDaughter": "پڑنواسی",
+    "grandfathersBrother": "دادا / نانا کے بھائی",
+    "grandfathersSister": "دادا / نانا کی بہن",
+    "grandmothersBrother": "دادی / نانی کے بھائی",
+    "grandmothersSister": "دادی / نانی کی بہن",
     "relative": "رشتہ دار"
+  },
+  "answer": {
+    "clear": "انتخاب ہٹائیں"
   }
 }
