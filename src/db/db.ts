@@ -1,0 +1,19 @@
+import Dexie, { type EntityTable } from 'dexie'
+import type { Person, Relation } from '../domain/types'
+
+/** Local-only storage (IndexedDB). Nothing leaves the device. */
+class ShajraDatabase extends Dexie {
+  people!: EntityTable<Person, 'id'>
+  relations!: EntityTable<Relation, 'id'>
+
+  constructor() {
+    super('shajra')
+    // Add a new version() block here when the schema changes (e.g. photos).
+    this.version(1).stores({
+      people: 'id, name',
+      relations: 'id, from, to, type',
+    })
+  }
+}
+
+export const db = new ShajraDatabase()

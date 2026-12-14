@@ -1,0 +1,109 @@
+/* Design tokens: theme + accent are switched via data attributes on <html>. */
+:root {
+  --bg: #f6f7f5;
+  --surface: #ffffff;
+  --text: #1c2420;
+  --muted: #5d6a63;
+  --border: #d9dfdb;
+  --accent: #1f7a4d;
+  --accent-contrast: #ffffff;
+  --male: #dbeafe;
+  --female: #fce7f3;
+  --radius: 10px;
+  --font: 'Inter', system-ui, sans-serif;
+}
+
+:root[data-theme='dark'] {
+  --bg: #121614;
+  --surface: #1b211e;
+  --text: #e8eeea;
+  --muted: #9aa8a0;
+  --border: #2d3732;
+  --male: #1e3a5f;
+  --female: #5b2142;
+}
+
+:root[data-accent='blue'] { --accent: #2563eb; }
+:root[data-accent='rose'] { --accent: #be185d; }
+:root[data-accent='amber'] { --accent: #b45309; }
+
+:root[lang='ur'] { --font: 'Noto Nastaliq Urdu', 'Inter', serif; }
+:root[lang='ur'] body { line-height: 2; }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+}
+
+h1, h2, p { margin: 0; }
+h1 { font-size: 1.5rem; }
+h2 { font-size: 1.05rem; margin-bottom: 0.75rem; }
+
+.muted { color: var(--muted); font-size: 0.875rem; }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* Controls: 44px minimum touch target */
+input, select, button {
+  font: inherit;
+  color: inherit;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+button { cursor: pointer; }
+button.primary { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+label { display: grid; gap: 0.25rem; margin-bottom: 0.75rem; font-size: 0.9rem; }
+label.inline { display: flex; align-items: center; gap: 0.5rem; }
+label.inline input { min-height: auto; }
+fieldset { border: 0; padding: 0; margin: 0 0 0.75rem; display: flex; gap: 1rem; flex-wrap: wrap; }
+legend { font-size: 0.9rem; margin-bottom: 0.25rem; }
+.row { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; }
+.row input { flex: 1; min-width: 0; }
+
+.app { min-height: 100vh; display: flex; flex-direction: column; }
+.header {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+  padding: 1rem; border-bottom: 1px solid var(--border); background: var(--surface);
+}
+.header-controls { display: flex; align-items: center; gap: 0.5rem; }
+.header-controls label { margin: 0; }
+
+.swatches { display: flex; gap: 0.25rem; }
+.swatch { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 3px solid transparent; }
+.swatch[aria-pressed='true'] { border-color: var(--text); }
+.swatch-green { background: #1f7a4d; }
+.swatch-blue { background: #2563eb; }
+.swatch-rose { background: #be185d; }
+.swatch-amber { background: #b45309; }
+
+.layout { flex: 1; display: grid; grid-template-columns: 340px 1fr; min-height: 0; }
+.sidebar { padding: 1rem; display: grid; gap: 1rem; align-content: start; border-inline-end: 1px solid var(--border); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
+.results { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+mark { background: transparent; color: var(--accent); font-weight: 600; }
+
+.graph { position: relative; min-height: 420px; height: calc(100vh - 90px); }
+.empty { position: absolute; z-index: 5; inset: 0; display: grid; place-items: center; color: var(--muted); pointer-events: none; }
+
+/* React Flow node styling */
+.react-flow__node.node { border-radius: var(--radius); border: 1px solid var(--border); padding: 0.6rem 0.9rem; color: var(--text); }
+.react-flow__node.node-male { background: var(--male); }
+.react-flow__node.node-female { background: var(--female); }
+.react-flow__node.node-me { outline: 3px solid var(--accent); }
+.react-flow__edge.edge-spouse path { stroke-dasharray: 6 4; }
+
+@media (max-width: 800px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { border-inline-end: 0; border-bottom: 1px solid var(--border); }
+  .graph { height: 60vh; }
+}

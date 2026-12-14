@@ -1,0 +1,78 @@
+export type Gender = 'male' | 'female'
+
+/**
+ * A person in the registry.
+ * To add new data later (e.g. a photo), add an optional field here and bump
+ * the Dexie schema version in db/db.ts - existing records keep working.
+ */
+export interface Person {
+  id: string
+  name: string
+  gender: Gender
+  createdAt: number
+}
+
+/**
+ * Only two base edge types are stored. Every other relation
+ * (uncle, khala, cousin...) is derived from paths over these edges.
+ *  - parent: `from` is the parent of `to`
+ *  - spouse: `from` and `to` are married (symmetric)
+ */
+export type RelationType = 'parent' | 'spouse'
+
+export interface Relation {
+  id: string
+  type: RelationType
+  from: string
+  to: string
+}
+
+/** A full snapshot used for export/import (sharing) */
+export interface FamilySnapshot {
+  version: 1
+  people: Person[]
+  relations: Relation[]
+}
+
+export const KIN_KEYS = [
+  'self',
+  'father',
+  'mother',
+  'son',
+  'daughter',
+  'husband',
+  'wife',
+  'brother',
+  'sister',
+  'fathersFather',
+  'fathersMother',
+  'mothersFather',
+  'mothersMother',
+  'sonsSon',
+  'sonsDaughter',
+  'daughtersSon',
+  'daughtersDaughter',
+  'fathersBrother',
+  'fathersSister',
+  'mothersBrother',
+  'mothersSister',
+  'fathersBrothersWife',
+  'mothersBrothersWife',
+  'fathersSistersHusband',
+  'mothersSistersHusband',
+  'brothersSon',
+  'brothersDaughter',
+  'sistersSon',
+  'sistersDaughter',
+  'cousinMale',
+  'cousinFemale',
+  'fatherInLaw',
+  'motherInLaw',
+  'sonInLaw',
+  'daughterInLaw',
+  'brothersWife',
+  'sistersHusband',
+  'relative',
+] as const
+
+export type KinKey = (typeof KIN_KEYS)[number]
