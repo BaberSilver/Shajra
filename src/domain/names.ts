@@ -19,3 +19,11 @@ export function nameMatches(person: Person, query: string): boolean {
   if (!q) return false
   return [person.name, person.nameAlt].some((n) => n?.toLowerCase().includes(q))
 }
+
+/** Splits `text` around the first occurrence of `query` so the typed letters can be highlighted. */
+export function splitMatch(text: string, query: string): { before: string; match: string; after: string } {
+  const q = query.trim().toLowerCase()
+  const at = q ? text.toLowerCase().indexOf(q) : -1
+  if (at < 0) return { before: text, match: '', after: '' }
+  return { before: text.slice(0, at), match: text.slice(at, at + q.length), after: text.slice(at + q.length) }
+}

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { describeKin } from '../domain/relationEngine'
-import { nameMatches } from '../domain/names'
+import { nameMatches, splitMatch } from '../domain/names'
 import type { Person } from '../domain/types'
 import { useDisplayName } from '../hooks/useDisplayName'
 import { kinLabel } from '../i18n/kin'
@@ -49,6 +49,34 @@ export function SearchPanel() {
         </select>
       </label>
 
+      {matches.length > 0 && (
+        <ul className="finder-results">
+          {matches.slice(0, MAX_RESULTS).map((p) => {
+            const kin = meId ? describeKin(meId, p.id, people, relations) : null
+            const { before, match, after } = splitMatch(nameOf(p), query)
+            return (
+              <li key={p.id}>
+                <button type="button" aria-pressed={p.id === selectedId} onClick={() => select(p.id)}>
+                  <span>
+                    {before}
+                    {match && <mark>{match}</mark>}
+                    {after}
+                  </span>
+                  {meId && <span className="finder-kin">{kin ? kinLabel(t, kin) : t('search.notConnected')}</span>}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+
+      <div role="status" className="finder-status">
+        {voice.listening && <p>{t('search.listening')}</p>}
+        {query.trim() && <p>{t('search.typed', { query: query.trim(), count: matches.length })}</p>}
+        {!meId && query && <p>{t('search.needMe')}</p>}
+        {meId && query && matches.length === 0 && <p>{t('search.none')}</p>}
+      </div>
+
       <div className="finder-row">
         <input
           type="search"
@@ -75,27 +103,6 @@ export function SearchPanel() {
         )}
       </div>
 
-      <div role="status" className="finder-status">
-        {voice.listening && <p>{t('search.listening')}</p>}
-        {!meId && query && <p>{t('search.needMe')}</p>}
-        {meId && query && matches.length === 0 && <p>{t('search.none')}</p>}
-      </div>
-
-      {meId && matches.length > 1 && (
-        <ul className="finder-results">
-          {matches.slice(0, MAX_RESULTS).map((p) => {
-            const kin = describeKin(meId, p.id, people, relations)
-            return (
-              <li key={p.id}>
-                <button type="button" aria-pressed={p.id === selectedId} onClick={() => select(p.id)}>
-                  <span>{nameOf(p)}</span>
-                  <span className="finder-kin">{kin ? kinLabel(t, kin) : t('search.notConnected')}</span>
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-      )}
     </div>
   )
 }

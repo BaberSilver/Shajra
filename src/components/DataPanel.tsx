@@ -3,11 +3,14 @@ import { useTranslation } from 'react-i18next'
 import type { FamilySnapshot } from '../domain/types'
 import { exportSnapshot, readSnapshot } from '../services/exportImport'
 import { useFamilyStore } from '../store/useFamilyStore'
+import { useSelectionStore } from '../store/useSelectionStore'
 import { ImportReview } from './ImportReview'
 
 export function DataPanel() {
   const { t } = useTranslation()
-  const { people, relations, mergeSnapshot } = useFamilyStore()
+  const { people, relations, mergeSnapshot, resetTree } = useFamilyStore()
+  const select = useSelectionStore((s) => s.select)
+  const [confirmingReset, setConfirmingReset] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
   const [pending, setPending] = useState<FamilySnapshot | null>(null)
   const [message, setMessage] = useState('')
@@ -32,6 +35,13 @@ export function DataPanel() {
     setMessage([t('data.imported', { count: added }), skipped > 0 && t('review.skipped', { count: skipped })].filter(Boolean).join(' '))
   }
 
+  const onReset = async () => {
+    select(null)
+    setConfirmingReset(false)
+    await resetTree()
+    setMessage(t('data.resetDone'))
+  }
+
   return (
     <section className="panel">
       <h2>{t('data.title')}</h2>
@@ -48,6 +58,20 @@ export function DataPanel() {
       <p className="note" role="status">
         {message}
       </p>
+      <h2 className="panel-sub">{t('data.resetTitle')}</h2>
+      <p className="note">{t('data.resetHint')}</p>
+      <div className="row">
+        {confirmingReset ? (
+          <>
+            <button type="button" className="danger" onClick={onReset}>{t('data.resetYes')}</button>
+            <button type="button" onClick={() => setConfirmingReset(false)}>{t('common.cancel')}</button>
+          </>
+        ) : (
+          <button type="button" disabled={people.length === 0} onClick={() => setConfirmingReset(true)}>
+            {t('data.reset')}
+          </button>
+        )}
+      </div>
       {pending && (
         <ImportReview
           local={{ version: 1, people, relations }}

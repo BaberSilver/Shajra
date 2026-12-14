@@ -8,6 +8,16 @@ export const familyRepository = {
     return { version: 1, people, relations }
   },
 
+  /** Replaces everything stored with the snapshot (used by undo and "remove the tree"). */
+  async replaceAll(snapshot: FamilySnapshot): Promise<void> {
+    await db.transaction('rw', db.people, db.relations, async () => {
+      await db.people.clear()
+      await db.relations.clear()
+      await db.people.bulkAdd(snapshot.people)
+      await db.relations.bulkAdd(snapshot.relations)
+    })
+  },
+
   async addPerson(name: string, gender: Gender, nameAlt?: string): Promise<Person> {
     const alt = nameAlt?.trim()
     const person: Person = {
