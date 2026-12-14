@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { describeRelation } from '../domain/relationEngine'
+import { describeKin } from '../domain/relationEngine'
+import { kinLabel } from '../i18n/kin'
 import { useDisplayName } from '../hooks/useDisplayName'
 import { useFamilyStore } from '../store/useFamilyStore'
 import { useSelectionStore } from '../store/useSelectionStore'
@@ -18,7 +19,7 @@ export function Answer({ onEdit }: { onEdit: () => void }) {
   const person = people.find((p) => p.id === selectedId)
   if (!person) return null
 
-  const kin = meId ? describeRelation(meId, person.id, people, relations) : null
+  const kin = meId ? describeKin(meId, person.id, people, relations) : null
   const other = OTHER[language]
 
   return (
@@ -39,15 +40,15 @@ export function Answer({ onEdit }: { onEdit: () => void }) {
         <>
           <p className="answer-lead">
             {nameOf(person)}
-            {kin !== 'self' && ` ${t('search.isYour')}`}
+            {kin.key !== 'self' && ` ${t('search.isYour')}`}
           </p>
-          <p className="answer-kin">{t(`kin.${kin}`)}</p>
+          <p className="answer-kin">{kinLabel(t, kin)}</p>
           <p
             className="answer-alt"
             lang={other}
             dir={other === 'ur' ? 'rtl' : 'ltr'}
           >
-            {t(`kin.${kin}`, { lng: other })}
+            {kinLabel(t, kin, other)}
           </p>
         </>
       )}

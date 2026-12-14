@@ -74,6 +74,9 @@ Everything else is **derived**. To work out what B is to A:
 | `PC` (not all parents shared) | half-sibling | Half-brother / sister | Sautela bhai / behen |
 | `PPP` / `CCC` | great-grandparent / great-grandchild | Paternal great-grandfather, ... | Pardada, Parnana, Parpota, Parnawasa |
 | `PPPC` | grandparent's sibling | Grandfather's brother, ... | Dada / Nana ke bhai |
+| `P`×4+ / `C`×4+ | great-great-grandparent, ... | Great-great-grandfather, ... | 4 pusht upar ke buzurg |
+| `P`×n `C`×m (n, m ≥ 2) | cousins of any degree | 2nd cousin, 1st cousin once removed, ... | Darja 2 ka cousin |
+| `S` + any of the above, or any + `S` | spouse's relative, relative's spouse | Spouse's great-grandfather, Spouse of cousin | |
 
 The engine returns a language-neutral key (such as `mothersBrother`). The i18n
 layer turns that key into text, so the engine never knows about languages.
@@ -84,7 +87,7 @@ layer turns that key into text, so the engine never knows about languages.
 src/
 ├── domain/          Pure logic, no React or storage
 │   ├── types.ts           Person, Relation, KinKey
-│   ├── relationEngine.ts  Path finding and the rule table
+│   ├── relationEngine.ts  Path finding, the rule table, and generic rules for far-out relatives
 │   ├── relationRules.ts   Is a new link valid? (no self, duplicate or ancestor cycle)
 │   ├── snapshot.ts        Validate shared files, diff them against yours, apply accepted changes
 │   ├── names.ts           Pick the spelling for the language; match either spelling
@@ -103,6 +106,7 @@ src/
 │   └── useVoiceInput.ts     Web Speech API wrapper
 ├── i18n/
 │   ├── index.ts             Setup, and keeps <html lang dir> in sync
+│   ├── kin.ts               Words a relation, including "2nd cousin" style numbers
 │   └── locales/en.json, ur.json
 ├── components/      UI: Header, SearchPanel, Answer, FamilyGraph, PersonNode,
 │                    IdentityPrompt, Drawer (PersonEditor, PersonForm, RelationForm,
@@ -155,7 +159,8 @@ yourself.
 
 ## Known limitations
 
-- Relatives further out than the rules above (for example a cousin's child) show as "Relative".
+- Only unusual paths (for example a relative's spouse's relative, across two marriages) still show as "Relative".
+- Far-out relatives get a generic description ("great-great-grandfather", "1st cousin, once removed"). The Urdu wording for these counts generations ("4 پشت اوپر") because there is no everyday Urdu word for them.
 - Half-siblings are detected only when both people have a recorded parent the other lacks; otherwise they show as full siblings.
 - Names are not transliterated automatically; you type the second spelling yourself.
 - Deleting a person in a returned file does not delete them from yours; reviews only propose additions and edits.

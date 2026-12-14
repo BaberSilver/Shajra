@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { describeRelation } from '../domain/relationEngine'
+import { describeKin } from '../domain/relationEngine'
 import { nameMatches } from '../domain/names'
 import type { Person } from '../domain/types'
 import { useDisplayName } from '../hooks/useDisplayName'
+import { kinLabel } from '../i18n/kin'
 import { useVoiceInput } from '../hooks/useVoiceInput'
 import { useFamilyStore } from '../store/useFamilyStore'
 import { useSelectionStore } from '../store/useSelectionStore'
@@ -83,12 +84,12 @@ export function SearchPanel() {
       {meId && matches.length > 1 && (
         <ul className="finder-results">
           {matches.slice(0, MAX_RESULTS).map((p) => {
-            const kin = describeRelation(meId, p.id, people, relations)
+            const kin = describeKin(meId, p.id, people, relations)
             return (
               <li key={p.id}>
                 <button type="button" aria-pressed={p.id === selectedId} onClick={() => select(p.id)}>
                   <span>{nameOf(p)}</span>
-                  <span className="finder-kin">{kin ? t(`kin.${kin}`) : t('search.notConnected')}</span>
+                  <span className="finder-kin">{kin ? kinLabel(t, kin) : t('search.notConnected')}</span>
                 </button>
               </li>
             )

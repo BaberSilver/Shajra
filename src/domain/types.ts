@@ -99,6 +99,19 @@ export const KIN_KEYS = [
   'grandfathersSister',
   'grandmothersBrother',
   'grandmothersSister',
+  // Generic rules for relatives further out than the named ones above
+  'ancestorMale',
+  'ancestorFemale',
+  'descendantMale',
+  'descendantFemale',
+  'distantUncleMale',
+  'distantUncleFemale',
+  'distantNephewMale',
+  'distantNephewFemale',
+  'cousinDegree',
+  'cousinRemoved',
+  'spousesRelative',
+  'relativesSpouse',
   'relative',
 ] as const
 

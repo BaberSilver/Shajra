@@ -128,6 +128,18 @@
     "grandfathersSister": "Grandfather's sister",
     "grandmothersBrother": "Grandmother's brother",
     "grandmothersSister": "Grandmother's sister",
+    "ancestorMale": "{{greats}}grandfather",
+    "ancestorFemale": "{{greats}}grandmother",
+    "descendantMale": "{{greats}}grandson",
+    "descendantFemale": "{{greats}}granddaughter",
+    "distantUncleMale": "{{greats}}grand-uncle",
+    "distantUncleFemale": "{{greats}}grand-aunt",
+    "distantNephewMale": "{{greats}}grand-nephew",
+    "distantNephewFemale": "{{greats}}grand-niece",
+    "cousinDegree": "{{ordinal}} cousin",
+    "cousinRemoved": "{{ordinal}} cousin, {{times}} removed",
+    "spousesRelative": "Spouse's {{relation}}",
+    "relativesSpouse": "Spouse of {{relation}}",
     "relative": "Relative"
   },
   "answer": {
