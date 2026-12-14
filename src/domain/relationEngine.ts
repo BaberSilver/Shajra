@@ -70,10 +70,11 @@ const RULES: Record<string, (c: RuleContext) => KinKey> = {
     isMale(via[0])
       ? pick(target, 'greatGrandsonViaSon', 'greatGranddaughterViaSon')
       : pick(target, 'greatGrandsonViaDaughter', 'greatGranddaughterViaDaughter'),
+  // A grandparent's brother or sister is called grandfather / grandmother too.
   PPPC: ({ via, target }) =>
-    isMale(via[1])
-      ? pick(target, 'grandfathersBrother', 'grandfathersSister')
-      : pick(target, 'grandmothersBrother', 'grandmothersSister'),
+    isMale(via[0])
+      ? pick(target, 'fathersFather', 'fathersMother')
+      : pick(target, 'mothersFather', 'mothersMother'),
 
   PP: ({ via, target }) =>
     isMale(via[0])
@@ -156,8 +157,8 @@ export function findPath(
 }
 
 /**
- * A kin key plus the numbers needed to word it, for relatives that are too far
- * out to have a name of their own ("great-great-grandfather", "2nd cousin").
+ * A kin key plus the numbers needed to word it, for relatives too far out to
+ * have a name of their own ("great-great-grandfather").
  */
 export interface KinDetail {
   key: KinKey
@@ -165,9 +166,6 @@ export interface KinDetail {
   up?: number
   /** generations from the shared ancestor down to the target */
   down?: number
-  /** cousin degree (1st, 2nd...) and how many generations apart they are */
-  degree?: number
-  removed?: number
   /** for "spouse's X" and "X's spouse": the description of X */
   of?: KinDetail
 }
@@ -175,21 +173,47 @@ export interface KinDetail {
 /** Blood relatives are always "up some parents, then down some children". */
 const BLOOD_PATH = /^P*C*$/
 
-/** Relatives with no dedicated rule: describe them by how far up and down the path goes. */
-function describeBlood(up: number, down: number, target: Person): KinDetail | null {
-  const male = isMale(target)
-  const pick2 = (m: KinKey, f: KinKey) => (male ? m : f)
-  if (down === 0 && up >= 4) return { key: pick2('ancestorMale', 'ancestorFemale'), up, down }
-  if (up === 0 && down >= 4) return { key: pick2('descendantMale', 'descendantFemale'), up, down }
-  if (up === 1 && down >= 3) return { key: pick2('distantNephewMale', 'distantNephewFemale'), up, down }
-  if (down === 1 && up >= 4) return { key: pick2('distantUncleMale', 'distantUncleFemale'), up, down }
-  if (up >= 2 && down >= 2) {
-    const degree = Math.min(up, down) - 1
-    const removed = Math.abs(up - down)
-    if (degree === 1 && removed === 0) return null // first cousins have their own rule
-    return { key: removed === 0 ? 'cousinDegree' : 'cousinRemoved', up, down, degree, removed }
+/**
+ * Everyday naming for blood relatives that have no rule of their own. People
+ * are named by generation, not by how the family branches: a cousin of your
+ * father is a chacha, a brother of your grandfather is a dada, and a cousin's
+ * child is a nephew or niece.
+ */
+function describeBlood(up: number, down: number, via: Person[], target: Person): KinKey | KinDetail | null {
+  const gap = up - down // positive: older than me, negative: younger
+  const paternal = isMale(via[0])
+  const ancestorOrDescendant = (key: [KinKey, KinKey], n: { up: number } | { down: number }): KinDetail => ({
+    key: pick(target, key[0], key[1]),
+    ...n,
+  })
+
+  if (gap === 0) return up >= 2 ? pick(target, 'cousinMale', 'cousinFemale') : null
+  if (gap === 1) return paternal ? pick(target, 'fathersBrother', 'fathersSister') : pick(target, 'mothersBrother', 'mothersSister')
+  if (gap === 2) return paternal ? pick(target, 'fathersFather', 'fathersMother') : pick(target, 'mothersFather', 'mothersMother')
+  if (gap === 3) {
+    return paternal
+      ? pick(target, 'paternalGreatGrandfather', 'paternalGreatGrandmother')
+      : pick(target, 'maternalGreatGrandfather', 'maternalGreatGrandmother')
   }
-  return null
+  if (gap > 3) return ancestorOrDescendant(['ancestorMale', 'ancestorFemale'], { up: gap })
+
+  // Younger than me. `sameLevel` is the person on the other branch at my own
+  // generation (my sibling or cousin); `child` is the one a generation below.
+  const sameLevel = via[2 * up - 1]
+  const child = via[2 * up]
+  if (up === 0) return down >= 4 ? ancestorOrDescendant(['descendantMale', 'descendantFemale'], { down }) : null
+  if (gap === -1) {
+    return isMale(sameLevel) ? pick(target, 'brothersSon', 'brothersDaughter') : pick(target, 'sistersSon', 'sistersDaughter')
+  }
+  if (gap === -2) {
+    return isMale(child) ? pick(target, 'sonsSon', 'sonsDaughter') : pick(target, 'daughtersSon', 'daughtersDaughter')
+  }
+  if (gap === -3) {
+    return isMale(child)
+      ? pick(target, 'greatGrandsonViaSon', 'greatGranddaughterViaSon')
+      : pick(target, 'greatGrandsonViaDaughter', 'greatGranddaughterViaDaughter')
+  }
+  return ancestorOrDescendant(['descendantMale', 'descendantFemale'], { down: -gap })
 }
 
 const isUsefulKin = (d: KinDetail | null): d is KinDetail => d !== null && d.key !== 'relative' && d.key !== 'self'
@@ -214,8 +238,8 @@ export function describeKin(
 
   if (BLOOD_PATH.test(signature)) {
     const up = signature.indexOf('C') === -1 ? signature.length : signature.indexOf('C')
-    const blood = describeBlood(up, signature.length - up, target)
-    if (blood) return blood
+    const blood = describeBlood(up, signature.length - up, via, target)
+    if (blood) return typeof blood === 'string' ? { key: blood } : blood
   }
 
   // A spouse's relative: describe them from the spouse's point of view.

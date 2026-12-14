@@ -73,10 +73,18 @@ Everything else is **derived**. To work out what B is to A:
 | `PS` / `SC` | parent's other spouse, spouse's other child | Stepmother, stepson, ... | Sautele walid, sautela beta |
 | `PC` (not all parents shared) | half-sibling | Half-brother / sister | Sautela bhai / behen |
 | `PPP` / `CCC` | great-grandparent / great-grandchild | Paternal great-grandfather, ... | Pardada, Parnana, Parpota, Parnawasa |
-| `PPPC` | grandparent's sibling | Grandfather's brother, ... | Dada / Nana ke bhai |
+| `PPPC` | grandparent's sibling | Grandfather / grandmother (same as the grandparent) | Dada / Dadi, Nana / Nani |
 | `P`×4+ / `C`×4+ | great-great-grandparent, ... | Great-great-grandfather, ... | 4 pusht upar ke buzurg |
-| `P`×n `C`×m (n, m ≥ 2) | cousins of any degree | 2nd cousin, 1st cousin once removed, ... | Darja 2 ka cousin |
-| `S` + any of the above, or any + `S` | spouse's relative, relative's spouse | Spouse's great-grandfather, Spouse of cousin | |
+| `S` + any of the above, or any + `S` | spouse's relative, relative's spouse | Spouse's great-grandfather, Spouse of paternal uncle | |
+
+**Everyday naming.** Relatives are named by generation, not by how the family branches, the way people actually speak:
+
+- Cousins of any degree are just "Cousin".
+- Your father's cousin is a Chacha (or Phupho), your mother's cousin a Mamu (or Khala).
+- Your grandfather's brother is a Dada (Nana on your mother's side), and your great-grandfather's brother is a great-grandfather.
+- A cousin's child is a Bhateeja / Bhanja, and a brother's grandchild is a Pota / Nawasa.
+
+The rule behind it: count the generations up to the shared ancestor and back down. The difference says which generation the person belongs to, and the gender of the people on the path picks the term.
 
 The engine returns a language-neutral key (such as `mothersBrother`). The i18n
 layer turns that key into text, so the engine never knows about languages.
@@ -160,7 +168,7 @@ yourself.
 ## Known limitations
 
 - Only unusual paths (for example a relative's spouse's relative, across two marriages) still show as "Relative".
-- Far-out relatives get a generic description ("great-great-grandfather", "1st cousin, once removed"). The Urdu wording for these counts generations ("4 پشت اوپر") because there is no everyday Urdu word for them.
+- Relatives more than three generations up or down get a counted description ("great-great-grandfather"). The Urdu wording counts generations ("4 پشت اوپر") because there is no everyday Urdu word for them.
 - Half-siblings are detected only when both people have a recorded parent the other lacks; otherwise they show as full siblings.
 - Names are not transliterated automatically; you type the second spelling yourself.
 - Deleting a person in a returned file does not delete them from yours; reviews only propose additions and edits.

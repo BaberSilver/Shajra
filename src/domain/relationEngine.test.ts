@@ -139,9 +139,9 @@ describe('describeRelation', () => {
     ['mggm', 'maternalGreatGrandmother'],
     ['greatGrandson', 'greatGrandsonViaSon'],
     ['greatGranddaughter', 'greatGranddaughterViaDaughter'],
-    // grandparent's siblings
-    ['pgfBrother', 'grandfathersBrother'],
-    ['pgfSister', 'grandfathersSister'],
+    // a grandparent's brother or sister is called grandfather / grandmother
+    ['pgfBrother', 'fathersFather'],
+    ['pgfSister', 'fathersMother'],
   ]
 
   it.each(cases)('%s is the %s of me', (target, expected) => {
@@ -193,12 +193,8 @@ describe('describeRelation', () => {
     expect(describeRelation('me', 'mumani', people, reversed)).toBe('mothersBrothersWife')
   })
 
-  it('describes a cousin\'s child as a cousin once removed instead of "relative"', () => {
-    expect(describeKin('me', 'cousinsSon', people, relations)).toMatchObject({
-      key: 'cousinRemoved',
-      degree: 1,
-      removed: 1,
-    })
+  it("calls a cousin's child a nephew, like a sibling's child", () => {
+    expect(relation('me', 'cousinsSon')).toBe('brothersSon')
   })
 
   it('falls back to "relative" only when nothing fits', () => {
@@ -246,50 +242,52 @@ describe('findPath', () => {
 describe('relatives far up and down the tree', () => {
   // feroz -> naseer -> (muneer, tanveer); muneer -> (zaid, baber); tanveer -> abdullah; zaid -> zahra
   const names = ['feroz', 'naseer', 'muneer', 'tanveer', 'zaid', 'baber', 'abdullah', 'zahra']
-  const tree: Person[] = names.map((id) => ({ id, name: id, gender: id === 'zahra' ? 'female' : 'male', createdAt: 0 }))
+  const person = (id: string, gender: 'male' | 'female' = 'male'): Person => ({ id, name: id, gender, createdAt: 0 })
+  const tree: Person[] = names.map((id) => person(id, id === 'zahra' ? 'female' : 'male'))
   const link = (from: string, to: string): Relation => ({ id: `${from}-${to}`, type: 'parent', from, to })
   const links = [
     link('feroz', 'naseer'), link('naseer', 'muneer'), link('naseer', 'tanveer'),
     link('muneer', 'zaid'), link('muneer', 'baber'), link('tanveer', 'abdullah'), link('zaid', 'zahra'),
   ]
-  const kin = (to: string, from = 'zahra') => describeKin(from, to, tree, links)
+  const kin = (to: string, from = 'zahra') => describeKin(from, to, tree, links)?.key
 
   it('names a great-great-grandfather', () => {
-    expect(kin('feroz')).toMatchObject({ key: 'ancestorMale', up: 4 })
+    expect(describeKin('zahra', 'feroz', tree, links)).toMatchObject({ key: 'ancestorMale', up: 4 })
   })
-  it('names a father\'s first cousin, once removed', () => {
-    expect(kin('abdullah')).toMatchObject({ key: 'cousinRemoved', degree: 1, removed: 1 })
+  it("calls her father's cousin a chacha, not a cousin removed", () => {
+    expect(kin('abdullah')).toBe('fathersBrother')
+  })
+  it("calls her grandfather's brother a dada", () => {
+    expect(kin('tanveer')).toBe('fathersFather')
   })
   it('still uses the named rules where they exist', () => {
-    expect(kin('naseer')?.key).toBe('paternalGreatGrandfather')
-    expect(kin('tanveer')?.key).toBe('grandfathersBrother')
-    expect(kin('baber')?.key).toBe('fathersBrother')
+    expect(kin('naseer')).toBe('paternalGreatGrandfather')
+    expect(kin('baber')).toBe('fathersBrother')
   })
   it('reads the same tree from the other end', () => {
-    expect(kin('zahra', 'feroz')).toMatchObject({ key: 'descendantFemale', down: 4 })
-    expect(kin('zahra', 'abdullah')).toMatchObject({ key: 'cousinRemoved', degree: 1, removed: 1 })
+    expect(describeKin('feroz', 'zahra', tree, links)).toMatchObject({ key: 'descendantFemale', down: 4 })
+    // a cousin's daughter is a niece
+    expect(kin('zahra', 'abdullah')).toBe('brothersDaughter')
   })
-  it('names second cousins', () => {
-    const more = [...tree, { id: 'x', name: 'x', gender: 'male' as const, createdAt: 0 }, { id: 'y', name: 'y', gender: 'male' as const, createdAt: 0 }]
+  it('calls cousins of any degree just cousins', () => {
+    const more = [...tree, person('x'), person('y')]
     const moreLinks = [...links, link('abdullah', 'x'), link('zaid', 'y')]
-    expect(describeKin('y', 'x', more, moreLinks)).toMatchObject({ key: 'cousinDegree', degree: 2, removed: 0 })
+    expect(describeKin('y', 'x', more, moreLinks)?.key).toBe('cousinMale')
   })
-  it('names a great-uncle and a great-nephew', () => {
-    // feroz's other son is the brother of zahra's great-grandfather naseer
-    const sibling = [...tree, { id: 'fb', name: 'fb', gender: 'male' as const, createdAt: 0 }]
-    expect(describeKin('zahra', 'fb', sibling, [...links, link('feroz', 'fb')])).toMatchObject({
-      key: 'distantUncleMale',
-      up: 4,
-    })
-    const more = [...tree, { id: 'kid', name: 'kid', gender: 'male' as const, createdAt: 0 }]
-    const moreLinks = [...links, link('zahra', 'kid')]
-    expect(describeKin('baber', 'kid', more, moreLinks)).toMatchObject({ key: 'distantNephewMale' })
+  it("calls a great-grandfather's brother a great-grandfather", () => {
+    const more = [...tree, person('fb')]
+    expect(describeKin('zahra', 'fb', more, [...links, link('feroz', 'fb')])?.key).toBe('paternalGreatGrandfather')
   })
-  it('describes a spouse\'s distant relative and a relative\'s spouse', () => {
-    const more = [...tree, { id: 'wife', name: 'wife', gender: 'female' as const, createdAt: 0 }]
+  it("calls a brother's grandchild a grandchild", () => {
+    const more = [...tree, person('kid')]
+    // zahra's child is the grandchild of baber's brother zaid
+    expect(describeKin('baber', 'kid', more, [...links, link('zahra', 'kid')])?.key).toBe('daughtersSon')
+  })
+  it("describes a spouse's distant relative and a relative's spouse", () => {
+    const more = [...tree, person('wife', 'female')]
     const married: Relation[] = [...links, { id: 'm', type: 'spouse', from: 'baber', to: 'wife' }]
-    expect(describeKin('zahra', 'wife', more, married)).toMatchObject({ key: 'fathersBrothersWife' })
-    const husband: Person[] = [...tree, { id: 'hub', name: 'hub', gender: 'male' as const, createdAt: 0 }]
+    expect(describeKin('zahra', 'wife', more, married)?.key).toBe('fathersBrothersWife')
+    const husband = [...tree, person('hub')]
     const wed: Relation[] = [...links, { id: 'm', type: 'spouse', from: 'zahra', to: 'hub' }]
     expect(describeKin('hub', 'feroz', husband, wed)).toMatchObject({ key: 'spousesRelative', of: { key: 'ancestorMale' } })
     expect(describeKin('zahra', 'hub', husband, wed)?.key).toBe('husband')
