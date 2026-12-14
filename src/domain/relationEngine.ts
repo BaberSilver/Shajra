@@ -1,3 +1,4 @@
+import { isOlder } from './relationRules'
 import type { KinKey, Person, Relation } from './types'
 
 /**
@@ -113,7 +114,7 @@ function neighbours(personId: string, relations: Relation[]): { id: string; step
     if (r.type === 'parent') {
       if (r.to === personId) result.push({ id: r.from, step: 'P' })
       if (r.from === personId) result.push({ id: r.to, step: 'C' })
-    } else {
+    } else if (r.type === 'spouse') {
       if (r.from === personId) result.push({ id: r.to, step: 'S' })
       if (r.to === personId) result.push({ id: r.from, step: 'S' })
     }
@@ -218,6 +219,22 @@ function describeBlood(up: number, down: number, via: Person[], target: Person):
 
 const isUsefulKin = (d: KinDetail | null): d is KinDetail => d !== null && d.key !== 'relative' && d.key !== 'self'
 
+/** Keys that split in two once we know who is older: [target is older, target is younger]. */
+const BY_AGE: Partial<Record<KinKey, [KinKey, KinKey]>> = {
+  brother: ['elderBrother', 'youngerBrother'],
+  sister: ['elderSister', 'youngerSister'],
+  fathersBrother: ['fathersElderBrother', 'fathersYoungerBrother'],
+}
+
+/** Uses "older than" links, when someone has added them, to pick the more exact word. */
+function byAge(key: KinKey, referenceId: string, target: Person, relations: Relation[]): KinKey {
+  const split = BY_AGE[key]
+  if (!split) return key
+  if (isOlder(target.id, referenceId, relations)) return split[0]
+  if (isOlder(referenceId, target.id, relations)) return split[1]
+  return key
+}
+
 /** What is `targetId` to `meId`? Includes the numbers for far-out relatives. */
 export function describeKin(
   meId: string,
@@ -234,12 +251,14 @@ export function describeKin(
   const target = via[via.length - 1]
 
   const rule = RULES[signature]
-  if (rule) return { key: rule({ via, target, meId, relations }) }
+  // Age is compared with me (siblings) or with my father (his brothers: taya is older, chacha younger).
+  const refine = (key: KinKey) => byAge(key, signature === 'PPC' ? via[0].id : meId, target, relations)
+  if (rule) return { key: refine(rule({ via, target, meId, relations })) }
 
   if (BLOOD_PATH.test(signature)) {
     const up = signature.indexOf('C') === -1 ? signature.length : signature.indexOf('C')
     const blood = describeBlood(up, signature.length - up, via, target)
-    if (blood) return typeof blood === 'string' ? { key: blood } : blood
+    if (blood) return typeof blood === 'string' ? { key: refine(blood) } : blood
   }
 
   // A spouse's relative: describe them from the spouse's point of view.

@@ -10,6 +10,8 @@ import { PersonEditor } from './components/PersonEditor'
 import { PersonForm } from './components/PersonForm'
 import { RelationForm } from './components/RelationForm'
 import { SearchPanel } from './components/SearchPanel'
+import { ShortcutsHelp } from './components/ShortcutsHelp'
+import { useShortcuts } from './hooks/useShortcuts'
 import { useFamilyStore } from './store/useFamilyStore'
 import { useSelectionStore } from './store/useSelectionStore'
 import { useSettingsStore } from './store/useSettingsStore'
@@ -18,9 +20,9 @@ type DrawerTabId = 'edit' | 'add' | 'connect' | 'share'
 
 export default function App() {
   const { t } = useTranslation()
-  const { load, people, loaded } = useFamilyStore()
+  const { load, people, loaded, undo } = useFamilyStore()
   const { theme, accent, maleTint, femaleTint, meId, setMeId } = useSettingsStore()
-  const selectedId = useSelectionStore((s) => s.selectedId)
+  const { selectedId, select, markMode, marked, setMarkMode, setMarked, clearMarks } = useSelectionStore()
   const selected = people.find((p) => p.id === selectedId)
   const meExists = people.some((p) => p.id === meId)
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -38,6 +40,31 @@ export default function App() {
     setTab(id)
     setDrawerOpen(true)
   }
+
+  const [helpOpen, setHelpOpen] = useState(false)
+  useShortcuts({
+    search: () => document.getElementById('search-input')?.focus(),
+    undo: () => void undo(),
+    add: () => openDrawer('add'),
+    connect: () => openDrawer('connect'),
+    share: () => openDrawer('share'),
+    edit: () => selected && openDrawer('edit'),
+    selectMode: () => setMarkMode(!markMode),
+    selectAll: () => {
+      setMarkMode(true)
+      setMarked(people.map((p) => p.id))
+    },
+    help: () => setHelpOpen((open) => !open),
+    // One Escape peels off one layer: help, then marks, then the selected person (the drawer closes itself).
+    escape: () => {
+      if (helpOpen) setHelpOpen(false)
+      else if (drawerOpen) return
+      else if (markMode || marked.length > 0) {
+        clearMarks()
+        setMarkMode(false)
+      } else select(null)
+    },
+  })
 
   useEffect(() => {
     void load()
@@ -65,7 +92,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <Header menuOpen={drawerOpen} onMenu={() => setDrawerOpen((open) => !open)} />
+      <Header menuOpen={drawerOpen} onMenu={() => setDrawerOpen((open) => !open)} onHelp={() => setHelpOpen(true)} />
       <main className="stage">
         <FamilyGraph />
         <SearchPanel />
@@ -90,6 +117,8 @@ export default function App() {
           {activeTab === 'connect' && <RelationForm />}
           {activeTab === 'share' && <DataPanel />}
         </Drawer>
+
+        {helpOpen && <ShortcutsHelp onClose={() => setHelpOpen(false)} />}
       </main>
     </div>
   )

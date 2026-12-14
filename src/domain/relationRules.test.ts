@@ -22,3 +22,13 @@ describe('checkNewRelation', () => {
     expect(checkNewRelation(family, 'parent', 'me', 'dad')).toEqual({ ok: false, reason: 'cycle' })
   })
 })
+
+describe('elder links', () => {
+  const elder = (from: string, to: string) => ({ id: `${from}>${to}`, type: 'elder' as const, from, to })
+  it('refuses a loop and a repeat', () => {
+    const rels = [elder('a', 'b'), elder('b', 'c')]
+    expect(checkNewRelation(rels, 'elder', 'c', 'a')).toEqual({ ok: false, reason: 'age' })
+    expect(checkNewRelation(rels, 'elder', 'a', 'c')).toEqual({ ok: false, reason: 'duplicate' })
+    expect(checkNewRelation(rels, 'elder', 'a', 'd')).toEqual({ ok: true })
+  })
+})

@@ -82,6 +82,7 @@ export function SearchPanel() {
 
       <div className="finder-row">
         <input
+          id="search-input"
           type="search"
           value={query}
           onChange={(e) => updateQuery(e.target.value)}

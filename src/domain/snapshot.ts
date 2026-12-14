@@ -26,7 +26,7 @@ function parseRelation(raw: unknown): Relation | null {
   if (!isRecord(raw)) return null
   const { id, type, from, to } = raw
   if (!isText(id) || !isText(from) || !isText(to) || from === to) return null
-  if (type !== 'parent' && type !== 'spouse') return null
+  if (type !== 'parent' && type !== 'spouse' && type !== 'elder') return null
   return { id, type: type as RelationType, from, to }
 }
 
@@ -109,7 +109,7 @@ const sameName = (a: Person, b: Person) =>
   a.name === b.name && (a.nameAlt ?? '') === (b.nameAlt ?? '') && a.gender === b.gender
 
 const relationKey = (r: Pick<Relation, 'type' | 'from' | 'to'>) =>
-  r.type === 'spouse' ? `spouse:${[r.from, r.to].sort().join('|')}` : `parent:${r.from}>${r.to}`
+  r.type === 'spouse' ? `spouse:${[r.from, r.to].sort().join('|')}` : `${r.type}:${r.from}>${r.to}`
 
 /**
  * What would importing `incoming` change in `local`? Only additions and edits

@@ -293,3 +293,41 @@ describe('relatives far up and down the tree', () => {
     expect(describeKin('zahra', 'hub', husband, wed)?.key).toBe('husband')
   })
 })
+
+describe('older and younger', () => {
+  // father -> me, sister, uncle(brother of father); grandfather -> father, uncle
+  const people: Person[] = [
+    { id: 'gf', name: 'Gf', gender: 'male', createdAt: 0 },
+    { id: 'f', name: 'F', gender: 'male', createdAt: 0 },
+    { id: 'u', name: 'U', gender: 'male', createdAt: 0 },
+    { id: 'me', name: 'Me', gender: 'male', createdAt: 0 },
+    { id: 'sis', name: 'Sis', gender: 'female', createdAt: 0 },
+    { id: 'bro', name: 'Bro', gender: 'male', createdAt: 0 },
+  ]
+  const link = (type: Relation['type'], from: string, to: string): Relation => ({ id: `${type}${from}${to}`, type, from, to })
+  const family = [
+    link('parent', 'gf', 'f'), link('parent', 'gf', 'u'),
+    link('parent', 'f', 'me'), link('parent', 'f', 'sis'), link('parent', 'f', 'bro'),
+  ]
+  const kin = (target: string, extra: Relation[] = []) => describeRelation('me', target, people, [...family, ...extra])
+
+  it('keeps the plain word until someone says who is older', () => {
+    expect(kin('bro')).toBe('brother')
+    expect(kin('u')).toBe('fathersBrother')
+  })
+
+  it('splits siblings into elder and younger', () => {
+    expect(kin('bro', [link('elder', 'bro', 'me')])).toBe('elderBrother')
+    expect(kin('bro', [link('elder', 'me', 'bro')])).toBe('youngerBrother')
+    expect(kin('sis', [link('elder', 'sis', 'me')])).toBe('elderSister')
+  })
+
+  it("tells the father's elder brother (taya) from the younger (chacha)", () => {
+    expect(kin('u', [link('elder', 'u', 'f')])).toBe('fathersElderBrother')
+    expect(kin('u', [link('elder', 'f', 'u')])).toBe('fathersYoungerBrother')
+  })
+
+  it('follows chains: A older than B older than me means A is older than me', () => {
+    expect(kin('bro', [link('elder', 'bro', 'sis'), link('elder', 'sis', 'me')])).toBe('elderBrother')
+  })
+})

@@ -1,6 +1,6 @@
 import type { Relation, RelationType } from './types'
 
-export type RelationCheck = { ok: true } | { ok: false; reason: 'self' | 'duplicate' | 'cycle' }
+export type RelationCheck = { ok: true } | { ok: false; reason: 'self' | 'duplicate' | 'cycle' | 'age' }
 
 /** True when `ancestorId` is an ancestor of `personId` (following parent edges up). */
 function isAncestor(ancestorId: string, personId: string, relations: Relation[]): boolean {
@@ -23,6 +23,22 @@ function isAncestor(ancestorId: string, personId: string, relations: Relation[])
   return false
 }
 
+/** True when `olderId` is known to be older than `youngerId` (elder links chain: A > B > C means A > C). */
+export function isOlder(olderId: string, youngerId: string, relations: Relation[]): boolean {
+  const seen = new Set<string>()
+  const stack = [olderId]
+  while (stack.length > 0) {
+    const current = stack.pop()!
+    for (const r of relations) {
+      if (r.type !== 'elder' || r.from !== current || seen.has(r.to)) continue
+      if (r.to === youngerId) return true
+      seen.add(r.to)
+      stack.push(r.to)
+    }
+  }
+  return false
+}
+
 /** Decides whether a new edge keeps the family data consistent. */
 export function checkNewRelation(
   relations: Relation[],
@@ -39,5 +55,9 @@ export function checkNewRelation(
   if (duplicate) return { ok: false, reason: 'duplicate' }
   // `from` becomes a parent of `to`: invalid if `to` already is an ancestor of `from`.
   if (type === 'parent' && isAncestor(to, from, relations)) return { ok: false, reason: 'cycle' }
+  // Nobody is older than someone who is (directly or through others) older than them.
+  if (type === 'elder' && (isOlder(to, from, relations) || isOlder(from, to, relations))) {
+    return { ok: false, reason: isOlder(from, to, relations) ? 'duplicate' : 'age' }
+  }
   return { ok: true }
 }

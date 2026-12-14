@@ -17,6 +17,7 @@ import { useDisplayName } from '../hooks/useDisplayName'
 import { useFamilyStore } from '../store/useFamilyStore'
 import { useSelectionStore } from '../store/useSelectionStore'
 import { useSettingsStore } from '../store/useSettingsStore'
+import { useShortcuts } from '../hooks/useShortcuts'
 import { PersonNode } from './PersonNode'
 
 const NODE_TYPES = { person: PersonNode }
@@ -52,6 +53,17 @@ function FitToPath({ order, selectedId }: { order: string[]; selectedId: string 
   useEffect(() => {
     if (selectedId) fit()
   }, [selectedId])
+  return null
+}
+
+/** + / - / 0 zoom the tree; it lives inside ReactFlow to reach the viewport. */
+function ZoomShortcuts() {
+  const { zoomIn, zoomOut, fitView } = useReactFlow()
+  useShortcuts({
+    zoomIn: () => void zoomIn(),
+    zoomOut: () => void zoomOut(),
+    fit: () => void fitView({ padding: 0.35, maxZoom: 1.1 }),
+  })
   return null
 }
 
@@ -126,7 +138,7 @@ export function FamilyGraph() {
 
   const edges = useMemo<Edge[]>(
     () =>
-      relations.map((r) => {
+      relations.filter((r) => r.type !== 'elder').map((r) => {
         const onPath = path.links.has(pairKey(r.from, r.to))
         const base = { id: r.id, source: r.from, target: r.to, type: 'smoothstep' }
         const className = `${r.type === 'spouse' ? 'edge-spouse' : 'edge-parent'}${onPath ? ' edge-path' : ''}`
@@ -208,6 +220,7 @@ export function FamilyGraph() {
         proOptions={{ hideAttribution: true }}
       >
         <Background gap={28} size={1.5} />
+        <ZoomShortcuts />
         <FitToPath order={path.order} selectedId={selectedId} />
         <Controls position="bottom-right" showInteractive={false} />
       </ReactFlow>

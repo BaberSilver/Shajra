@@ -41,13 +41,15 @@
     "second": "is the … of",
     "types": {
       "parent": "Parent",
-      "spouse": "Spouse"
+      "spouse": "Spouse",
+      "elder": "Elder sibling"
     },
     "submit": "Connect",
     "errors": {
       "self": "A person can't be connected to themselves.",
       "duplicate": "These two are already connected.",
-      "cycle": "That would make someone their own ancestor."
+      "cycle": "That would make someone their own ancestor.",
+      "age": "That contradicts an older/younger link you already added."
     },
     "needTwo": "Add at least two people to connect them."
   },
@@ -140,7 +142,13 @@
     "descendantFemale": "{{greats}}granddaughter",
     "spousesRelative": "Spouse's {{relation}}",
     "relativesSpouse": "Spouse of {{relation}}",
-    "relative": "Relative"
+    "relative": "Relative",
+    "elderBrother": "Elder brother",
+    "youngerBrother": "Younger brother",
+    "elderSister": "Elder sister",
+    "youngerSister": "Younger sister",
+    "fathersElderBrother": "Father's elder brother (Taya)",
+    "fathersYoungerBrother": "Father's younger brother (Chacha)"
   },
   "answer": {
     "clear": "Clear selection"
@@ -163,7 +171,8 @@
     "sameAs": "Same person as",
     "newPerson": "A new person",
     "apply": "Add {{count}} selected",
-    "skipped": "{{count}} links were skipped because they don't fit the tree."
+    "skipped": "{{count}} links were skipped because they don't fit the tree.",
+    "addElder": "{{from}} is older than {{to}}"
   },
   "tree": {
     "title": "Tree layout",
@@ -191,5 +200,23 @@
     "delete": "Delete",
     "deleteYes": "Delete {{count}}?",
     "clear": "Clear"
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "search": "Search a name",
+    "undo": "Undo",
+    "add": "Add a person",
+    "connect": "Connect people",
+    "share": "Share & backup",
+    "edit": "Edit the selected person",
+    "selectMode": "Select several on / off",
+    "selectAll": "Select everyone",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit the whole tree",
+    "escape": "Close, clear selection",
+    "help": "This list",
+    "drag": "drag",
+    "box": "Mark everyone inside the rectangle"
   }
 }

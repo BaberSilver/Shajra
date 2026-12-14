@@ -49,6 +49,7 @@ export function RelationForm() {
         <select value={type} onChange={(e) => setType(e.target.value as RelationType)}>
           <option value="parent">{t('relation.types.parent')}</option>
           <option value="spouse">{t('relation.types.spouse')}</option>
+          <option value="elder">{t('relation.types.elder')}</option>
         </select>
       </label>
 

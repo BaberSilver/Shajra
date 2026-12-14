@@ -55,7 +55,8 @@ export function ImportReview({ local, incoming, onApply, onCancel }: ImportRevie
       return t('review.editPerson', { before: nameOf(change.before), after: nameOf(change.after) })
     }
     const { type, from, to } = change.relation
-    return t(type === 'parent' ? 'review.addParent' : 'review.addSpouse', { from: who(from), to: who(to) })
+    const key = { parent: 'review.addParent', spouse: 'review.addSpouse', elder: 'review.addElder' }[type]
+    return t(key, { from: who(from), to: who(to) })
   }
 
   const apply = () => {

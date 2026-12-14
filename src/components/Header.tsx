@@ -7,9 +7,10 @@ import { useSettingsStore } from '../store/useSettingsStore'
 interface HeaderProps {
   menuOpen: boolean
   onMenu: () => void
+  onHelp: () => void
 }
 
-export function Header({ menuOpen, onMenu }: HeaderProps) {
+export function Header({ menuOpen, onMenu, onHelp }: HeaderProps) {
   const { t } = useTranslation()
   const { language, theme, setLanguage, setTheme } = useSettingsStore()
   const { history, undo } = useFamilyStore()
@@ -54,6 +55,10 @@ export function Header({ menuOpen, onMenu }: HeaderProps) {
           onClick={() => setLanguage(nextLanguage)}
         >
           {nextLanguage === 'ur' ? 'اردو' : 'English'}
+        </button>
+
+        <button type="button" className="quiet desk-only" aria-label={t('shortcuts.title')} title={t('shortcuts.title')} onClick={onHelp}>
+          <span aria-hidden="true">⌨</span>
         </button>
 
         <button

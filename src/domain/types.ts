@@ -22,8 +22,10 @@ export interface Person {
  * (uncle, khala, cousin...) is derived from paths over these edges.
  *  - parent: `from` is the parent of `to`
  *  - spouse: `from` and `to` are married (symmetric)
+ *  - elder: `from` is older than `to` (never walked as a path; it only picks
+ *    the wording, e.g. elder vs younger brother, taya vs chacha)
  */
-export type RelationType = 'parent' | 'spouse'
+export type RelationType = 'parent' | 'spouse' | 'elder'
 
 export interface Relation {
   id: string
@@ -49,6 +51,12 @@ export const KIN_KEYS = [
   'wife',
   'brother',
   'sister',
+  'elderBrother',
+  'youngerBrother',
+  'elderSister',
+  'youngerSister',
+  'fathersElderBrother',
+  'fathersYoungerBrother',
   'fathersFather',
   'fathersMother',
   'mothersFather',
